@@ -210,7 +210,7 @@
 		(uuid "79808b59-c5cf-48bb-8670-ac05ec7a69d1")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/components/R-0402/R-0402.stp"
+	(model "${KIPRJMOD}/components/ALS-PT19/ALS-PT19.step"
 		(offset
 			(xyz 0 0 0)
 		)
@@ -218,7 +218,7 @@
 			(xyz 1 1 1)
 		)
 		(rotate
-			(xyz 0 0 90)
+			(xyz 0 0 0)
 		)
 	)
 )

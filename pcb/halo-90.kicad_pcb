@@ -436,7 +436,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-7")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -458,7 +458,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-3")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -773,7 +773,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-2")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -795,7 +795,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-7")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -1110,7 +1110,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-6")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -1132,7 +1132,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-5")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -1447,7 +1447,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-7")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -1469,7 +1469,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-1")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -2103,7 +2103,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-5")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -2125,7 +2125,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-8")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -2735,7 +2735,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-2")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -2757,7 +2757,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-4")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -3072,7 +3072,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-7")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -3094,7 +3094,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-2")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -3409,7 +3409,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-5")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -3431,7 +3431,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-7")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -3746,7 +3746,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-8")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -3768,7 +3768,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-5")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -4203,7 +4203,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-7")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -4225,7 +4225,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-9")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -4540,7 +4540,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-0")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -4562,7 +4562,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-9")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -4824,12 +4824,12 @@
 			)
 			(uuid "405f7619-eb4a-4ce8-a40a-ae5c268dc378")
 		)
-		(pad "2" smd rect
+		(pad "3" smd rect
 			(at -1.2 0.95)
 			(size 0.7 1)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "HALL")
-			(pinfunction "OUT_2")
+			(pinfunction "OUT_3")
 			(pintype "output")
 			(teardrops
 				(best_length_ratio 0.5)
@@ -4844,12 +4844,12 @@
 			)
 			(uuid "17fb6794-a795-4c34-b818-84be4fdf1006")
 		)
-		(pad "3" smd rect
+		(pad "2" smd rect
 			(at 1.2 0)
 			(size 0.7 1)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GND")
-			(pinfunction "GND_3")
+			(pinfunction "GND_2")
 			(pintype "power_in")
 			(teardrops
 				(best_length_ratio 0.5)
@@ -5163,7 +5163,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-6")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -5185,7 +5185,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-3")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -5500,7 +5500,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-4")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -5522,7 +5522,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-5")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -5837,7 +5837,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-3")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -5859,7 +5859,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-5")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -6174,7 +6174,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-5")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -6196,7 +6196,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-3")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -6511,7 +6511,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-6")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -6533,7 +6533,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-4")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -6848,7 +6848,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-1")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -6870,7 +6870,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-2")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -7185,7 +7185,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-4")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -7207,7 +7207,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-3")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -7522,7 +7522,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-0")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -7544,7 +7544,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-3")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -7859,7 +7859,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-2")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -7881,7 +7881,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-3")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -8196,7 +8196,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-8")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -8218,7 +8218,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-2")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -8533,7 +8533,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-3")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -8555,7 +8555,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-9")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -8870,7 +8870,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-1")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -8892,7 +8892,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-6")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -9207,7 +9207,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-1")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -9229,7 +9229,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-9")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -9544,7 +9544,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-3")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -9566,7 +9566,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-2")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -9881,7 +9881,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-9")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -9903,7 +9903,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-3")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -10218,7 +10218,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-1")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -10240,7 +10240,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-7")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -10555,7 +10555,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-3")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -10577,7 +10577,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-4")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -10892,7 +10892,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-4")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -10914,7 +10914,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-6")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -11229,7 +11229,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-5")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -11251,7 +11251,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-9")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -11566,7 +11566,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-8")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -11588,7 +11588,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-1")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -11903,7 +11903,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-1")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -11925,7 +11925,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-4")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -12240,7 +12240,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-0")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -12262,7 +12262,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-1")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -12577,7 +12577,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-3")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -12599,7 +12599,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-1")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -12914,7 +12914,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-9")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -12936,7 +12936,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-6")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -13251,7 +13251,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-2")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -13273,7 +13273,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-5")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -13883,7 +13883,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-9")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -13905,7 +13905,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-1")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -14515,7 +14515,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-4")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -14537,7 +14537,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-8")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -14852,7 +14852,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-5")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -14874,7 +14874,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-6")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -15189,7 +15189,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-9")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -15211,7 +15211,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-8")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -15526,7 +15526,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-2")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -15548,7 +15548,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-9")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -15863,7 +15863,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-6")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -15885,7 +15885,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-7")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -16493,7 +16493,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-3")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -16515,7 +16515,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-0")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -16830,7 +16830,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-2")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -16852,7 +16852,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-1")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -17167,7 +17167,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-5")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -17189,7 +17189,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-0")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -17504,7 +17504,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-1")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -17526,7 +17526,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-8")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -17841,7 +17841,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-5")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -17863,7 +17863,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-2")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -18178,7 +18178,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-7")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -18200,7 +18200,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-8")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -18515,7 +18515,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-3")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -18537,7 +18537,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-6")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -18852,7 +18852,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-6")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -18874,7 +18874,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-1")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -19189,7 +19189,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-8")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -19211,7 +19211,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-3")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -19526,7 +19526,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-5")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -19548,7 +19548,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-1")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -19863,7 +19863,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-9")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -19885,7 +19885,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-0")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -20200,7 +20200,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-7")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -20222,7 +20222,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-0")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -20537,7 +20537,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-6")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -20559,7 +20559,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-2")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -20874,7 +20874,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-9")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -20896,7 +20896,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-5")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -21211,7 +21211,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-9")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -21233,7 +21233,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-4")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -21548,7 +21548,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-0")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -21570,7 +21570,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-6")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -21885,7 +21885,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-3")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -21907,7 +21907,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-8")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -22222,7 +22222,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-4")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -22244,7 +22244,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-9")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -23013,7 +23013,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-6")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -23035,7 +23035,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-9")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -23350,7 +23350,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-1")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -23372,7 +23372,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-5")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -23807,7 +23807,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-5")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -23829,7 +23829,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-4")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -23874,7 +23874,7 @@
 				)
 			)
 		)
-		(property "Value" "STM8151G6U6"
+		(property "Value" "STM8L151G6U6"
 			(at 0 4 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23924,7 +23924,7 @@
 				)
 			)
 		)
-		(property "MPN" "STM8151G6U6"
+		(property "MPN" "STM8L151G6U6TR"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -24939,7 +24939,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-0")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -24961,7 +24961,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-2")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -25276,7 +25276,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-9")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -25298,7 +25298,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-2")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -25613,7 +25613,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-8")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -25635,7 +25635,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-4")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -25950,7 +25950,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-1")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -25972,7 +25972,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-0")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -26287,7 +26287,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-8")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -26309,7 +26309,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-9")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -26917,7 +26917,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-7")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -26939,7 +26939,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-4")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -27254,7 +27254,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-8")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -27276,7 +27276,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-6")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -27591,7 +27591,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-8")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -27613,7 +27613,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-0")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -28250,7 +28250,7 @@
 			(uuid "b8070793-b98a-469a-844c-2482fb912170")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/components/R-0402/R-0402.stp"
+		(model "${KIPRJMOD}/components/ALS-PT19/ALS-PT19.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -28258,7 +28258,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 90)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -28548,7 +28548,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-2")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -28570,7 +28570,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-8")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -28885,7 +28885,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-0")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -28907,7 +28907,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-5")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -29222,7 +29222,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-0")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -29244,7 +29244,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-7")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -29559,7 +29559,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-0")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -29581,7 +29581,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-4")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -29896,7 +29896,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-4")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -29918,7 +29918,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-1")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -30233,7 +30233,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-2")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -30255,7 +30255,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-0")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -30570,7 +30570,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-4")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -30592,7 +30592,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-7")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -30907,7 +30907,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-1")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -30929,7 +30929,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-3")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -31244,7 +31244,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-9")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -31266,7 +31266,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-7")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -32169,7 +32169,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-4")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -32191,7 +32191,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-0")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -32506,7 +32506,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-7")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -32528,7 +32528,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-5")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -33138,7 +33138,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-7")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -33160,7 +33160,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-6")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -33475,7 +33475,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-2")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -33497,7 +33497,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-6")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -34105,7 +34105,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-3")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -34127,7 +34127,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-7")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -34442,7 +34442,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-6")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -34464,7 +34464,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-8")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -34779,7 +34779,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-8")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -34801,7 +34801,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-7")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -35116,7 +35116,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-6")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -35138,7 +35138,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-0")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -35746,7 +35746,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-4")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -35768,7 +35768,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-2")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -36083,7 +36083,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
 			(net "CPX-0")
-			(pinfunction "A_1")
+			(pinfunction "K_1")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -36105,7 +36105,7 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net "CPX-8")
-			(pinfunction "K_2")
+			(pinfunction "A_2")
 			(pintype "tri_state")
 			(zone_connect 0)
 			(teardrops
@@ -36153,7 +36153,7 @@
 		)
 		(property "Value" "BAT-HLD-001"
 			(at 0 0 0)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(hide yes)
 			(uuid "32df5efa-b222-4d9f-8cdb-f7c3bcc876bd")
 			(effects
@@ -36161,6 +36161,7 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+				(justify mirror)
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/components/BAT-HLD-001/bat-hld-001.pdf"
@@ -36203,6 +36204,32 @@
 				(justify mirror)
 			)
 		)
+		(property "MPN" "BAT-HLD-001"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "Manufacturer" "TE Connectivity"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(path "/397e5d10-f9dd-4377-a500-e957e842893e")
 		(sheetname "/")
 		(sheetfile "halo-90.kicad_sch")
@@ -36212,135 +36239,135 @@
 				(pins "1" "2")
 			)
 		)
-		(attr through_hole)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 			(fp_line
-			(start -10.55 -5.35)
-			(end -10.55 -3.2)
+			(start -10.55 5.35)
+			(end -10.55 3.2)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "1f80d02f-5e0a-47ac-80b3-e6f84435a6d3")
 		)
 	(fp_line
-			(start -10.55 3.2)
-			(end -10.55 4.988)
+			(start -10.55 -3.2)
+			(end -10.55 -4.988)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "f4b51633-31c6-47bc-a2a2-06763c778967")
 		)
 	(fp_line
-			(start -10.55 4.988)
-			(end -8.05 7.488)
+			(start -10.55 -4.988)
+			(end -8.05 -7.488)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "2303ff1b-d9e2-4040-ad98-85ac1e19ff0c")
 		)
 	(fp_line
-			(start -8.05 -7.35)
-			(end -10.55 -5.35)
+			(start -8.05 7.35)
+			(end -10.55 5.35)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "7d2a442e-700a-4186-98c5-ed1150f70050")
 		)
 	(fp_line
-			(start -8.05 -7.35)
-			(end 8.05 -7.35)
+			(start -8.05 7.35)
+			(end 8.05 7.35)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "23b76449-b477-489a-b4b3-5055983dd579")
 		)
 	(fp_line
-			(start 8.05 -7.35)
-			(end 10.55 -5.35)
+			(start 8.05 7.35)
+			(end 10.55 5.35)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "38b5af94-aae0-4083-909e-90b451b5f94c")
 		)
 	(fp_line
-			(start 10.55 -5.35)
-			(end 10.55 -3.2)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "7ab917a9-01e2-4b93-8ef9-3c1798891658")
-		)
-	(fp_line
-			(start 10.55 4.988)
-			(end 8.05 7.488)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b9d50074-eba4-4c24-9333-f4f80bcd30f1")
-		)
-	(fp_line
-			(start 10.55 4.988)
+			(start 10.55 5.35)
 			(end 10.55 3.2)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
+			(uuid "7ab917a9-01e2-4b93-8ef9-3c1798891658")
+		)
+	(fp_line
+			(start 10.55 -4.988)
+			(end 8.05 -7.488)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "B.SilkS")
+			(uuid "b9d50074-eba4-4c24-9333-f4f80bcd30f1")
+		)
+	(fp_line
+			(start 10.55 -4.988)
+			(end 10.55 -3.2)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "B.SilkS")
 			(uuid "e8cf3012-1228-4ade-8d06-aa195be4e2f4")
 		)
 	(fp_arc
-			(start -5.040204 7.656274)
-			(mid -6.577231 8.146802)
-			(end -8.05 7.488)
+			(start -8.05 -7.488)
+			(mid -6.577231 -8.1468)
+			(end -5.040204 -7.65627)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "508dc308-47d9-4795-b4fd-55b90ff5e098")
 		)
 	(fp_arc
-			(start -5.04 7.655)
-			(mid -0.004054 5.888597)
-			(end 5.033663 7.649941)
+			(start 5.033663 -7.64994)
+			(mid -0.004054 -5.8886)
+			(end -5.04 -7.655)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "76ad05ed-eb1f-4514-9fb5-ee6e41abfd7d")
 		)
 	(fp_arc
-			(start 8.05 7.488)
-			(mid 6.577231 8.146802)
-			(end 5.040204 7.656274)
+			(start 5.040204 -7.65627)
+			(mid 6.577231 -8.1468)
+			(end 8.05 -7.488)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.SilkS")
+			(layer "B.SilkS")
 			(uuid "a0f6200d-3865-4673-b955-3e181fe3abb0")
 		)
 	(fp_arc
-			(start -12 0)
-			(mid -11.883217 -1.670077)
-			(end -11.53514 -3.307648)
+			(start -11.53514 3.30765)
+			(mid -11.883217 1.67008)
+			(end -12 0)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -36349,9 +36376,9 @@
 			(uuid "2eed8c95-9946-4d2e-9dbc-739487f63ea0")
 		)
 	(fp_arc
-			(start -11.53514 3.307648)
-			(mid -11.883216 1.670077)
-			(end -12 0)
+			(start -12 0)
+			(mid -11.883216 -1.67008)
+			(end -11.53514 -3.30765)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -36360,9 +36387,9 @@
 			(uuid "61d68ef7-b596-4b7b-b2fb-b62893b9e526")
 		)
 	(fp_arc
-			(start -6.76966 -7.360446)
-			(mid 0.007709 -10.00022)
-			(end 6.781 -7.35)
+			(start 6.781 7.35)
+			(mid 0.007709 10.0002)
+			(end -6.76966 7.36045)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -36371,9 +36398,9 @@
 			(uuid "59896a8e-3ddd-4ad5-af26-7f49dbee4bb9")
 		)
 	(fp_arc
-			(start 5.892 8.08)
-			(mid -0.00003 10.000103)
-			(end -5.892049 8.079964)
+			(start -5.892049 -8.07996)
+			(mid -0.00003 -10.0001)
+			(end 5.892 -8.08)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -36382,9 +36409,9 @@
 			(uuid "36bb93ec-bf03-4fbe-ab67-2f90a0400d97")
 		)
 	(fp_arc
-			(start 11.577166 -3.157409)
-			(mid 11.893822 -1.592798)
-			(end 12 0)
+			(start 12 0)
+			(mid 11.893822 1.5928)
+			(end 11.577166 3.15741)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -36393,9 +36420,9 @@
 			(uuid "396176ea-3a3c-4aeb-9037-12c83d62d670")
 		)
 	(fp_arc
-			(start 12 0)
-			(mid 11.883217 1.670077)
-			(end 11.53514 3.307648)
+			(start 11.53514 -3.30765)
+			(mid 11.883217 -1.67008)
+			(end 12 0)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -36404,220 +36431,221 @@
 			(uuid "6e9936a1-d15a-44d6-b32f-2113bede84a4")
 		)
 	(fp_line
-			(start -10.55 -5.35)
-			(end -10.55 4.988)
+			(start -10.55 5.35)
+			(end -10.55 -4.988)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "00bfdbe4-311a-41ab-9669-984a1afab999")
 		)
 	(fp_line
-			(start -10.55 4.988)
-			(end -8.05 7.488)
+			(start -10.55 -4.988)
+			(end -8.05 -7.488)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "6aa48cd0-1e7e-4ca2-b66f-15b9e182ca43")
 		)
 	(fp_line
-			(start -8.05 -7.35)
-			(end -10.55 -5.35)
+			(start -8.05 7.35)
+			(end -10.55 5.35)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "3a4d5365-eab3-4ed6-9b07-f11f97b54e34")
 		)
 	(fp_line
-			(start -8.05 -7.35)
-			(end 8.05 -7.35)
+			(start -8.05 7.35)
+			(end 8.05 7.35)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "b0af4544-7fdc-498b-b180-b91abd8c3ea0")
 		)
 	(fp_line
-			(start 8.05 -7.35)
-			(end 10.55 -5.35)
+			(start 8.05 7.35)
+			(end 10.55 5.35)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "b2c20572-4d25-45b6-ae86-c18069e4b443")
 		)
 	(fp_line
-			(start 10.55 -5.35)
-			(end 10.55 4.988)
+			(start 10.55 5.35)
+			(end 10.55 -4.988)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "a60e0579-588b-4a56-b98b-b0b4d15d3d29")
 		)
 	(fp_line
-			(start 10.55 4.988)
-			(end 8.05 7.488)
+			(start 10.55 -4.988)
+			(end 8.05 -7.488)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "91bf00b9-2761-49bc-b746-a51911bfcb8f")
 		)
 	(fp_arc
-			(start -5.040204 7.656274)
-			(mid -6.577231 8.146802)
-			(end -8.05 7.488)
+			(start -8.05 -7.488)
+			(mid -6.577231 -8.1468)
+			(end -5.040204 -7.65627)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "919456c2-9480-4ad3-9aa1-a525bdd61a41")
 		)
 	(fp_arc
-			(start -5.04 7.655)
-			(mid -0.004054 5.888597)
-			(end 5.033663 7.649941)
+			(start 5.033663 -7.64994)
+			(mid -0.004054 -5.8886)
+			(end -5.04 -7.655)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "55a867fe-e43c-4452-addc-8b54a3799e8b")
 		)
 	(fp_arc
-			(start 8.05 7.488)
-			(mid 6.577231 8.146802)
-			(end 5.040204 7.656274)
+			(start 5.040204 -7.65627)
+			(mid 6.577231 -8.1468)
+			(end 8.05 -7.488)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
-			(layer "F.CrtYd")
+			(layer "B.CrtYd")
 			(uuid "b8362644-ed62-449d-ac53-969e6ad2f687")
 		)
 	(fp_line
-			(start -10.55 -5.35)
-			(end -10.55 4.988)
+			(start -10.55 5.35)
+			(end -10.55 -4.988)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "066c4321-3544-4241-becd-eccc1518f491")
 		)
 	(fp_line
-			(start -10.55 4.988)
-			(end -8.05 7.488)
+			(start -10.55 -4.988)
+			(end -8.05 -7.488)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "911af20c-e99b-4f07-8db7-42861f3c9d36")
 		)
 	(fp_line
-			(start -8.05 -7.35)
-			(end -10.55 -5.35)
+			(start -8.05 7.35)
+			(end -10.55 5.35)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "b0cbd423-21b9-456c-a2b8-cac6d0a3ae82")
 		)
 	(fp_line
-			(start -8.05 -7.35)
-			(end 8.05 -7.35)
+			(start -8.05 7.35)
+			(end 8.05 7.35)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "fbf86d1c-f887-4e75-b506-6d3974152281")
 		)
 	(fp_line
-			(start 8.05 -7.35)
-			(end 10.55 -5.35)
+			(start 8.05 7.35)
+			(end 10.55 5.35)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "b3d976b2-0698-4c05-83da-8551a99db75e")
 		)
 	(fp_line
-			(start 10.55 -5.35)
-			(end 10.55 4.988)
+			(start 10.55 5.35)
+			(end 10.55 -4.988)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "a517b5eb-ceb9-46b9-8ebb-9acf6c84cee2")
 		)
 	(fp_line
-			(start 10.55 4.988)
-			(end 8.05 7.488)
+			(start 10.55 -4.988)
+			(end 8.05 -7.488)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "c1852167-ac33-4007-a53b-140bb034aa26")
 		)
 	(fp_arc
-			(start -5.040204 7.656274)
-			(mid -6.577231 8.146802)
-			(end -8.05 7.488)
+			(start -8.05 -7.488)
+			(mid -6.577231 -8.1468)
+			(end -5.040204 -7.65627)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "08c3cef8-b434-43b2-bfc4-39c5e5ca6586")
 		)
 	(fp_arc
-			(start -5.04 7.655)
-			(mid -0.004054 5.888597)
-			(end 5.033663 7.649941)
+			(start 5.033663 -7.64994)
+			(mid -0.004054 -5.8886)
+			(end -5.04 -7.655)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "e0c38d8e-004d-4a24-aad9-4c8a99bc368b")
 		)
 	(fp_arc
-			(start 8.05 7.488)
-			(mid 6.577231 8.146802)
-			(end 5.040204 7.656274)
+			(start 5.040204 -7.65627)
+			(mid 6.577231 -8.1468)
+			(end 8.05 -7.488)
 			(stroke
 				(width 0.12)
 				(type solid)
 			)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "abd33138-19bd-40ae-8841-a48bcb2db7d1")
 		)
 	(fp_text user "${REFERENCE}"
 			(at 0 0 0)
-			(layer "F.Fab")
+			(layer "B.Fab")
 			(uuid "e43a3f75-dba5-48fd-ab27-c51b52611bcd")
 			(effects
 				(font
 					(size 1 1)
 					(thickness 0.15)
 				)
+				(justify mirror)
 			)
 		)
 
@@ -36723,13 +36751,13 @@
 		(uuid "992e58e2-26f4-4af9-a52d-a7feb3699e09")
 	)
 	(gr_text "sawaiz"
-		(at -0.8 2.9 90)
-		(layer "F.Cu")
+		(at -1.5 4.25 90)
+		(layer "F.SilkS")
 		(uuid "2ee880f7-64aa-49e2-9c9c-58c35a0012a2")
 		(effects
 			(font
-				(size 0.5 0.5)
-				(thickness 0.1)
+				(size 0.8 0.8)
+				(thickness 0.15)
 			)
 			(justify left)
 		)
@@ -59644,7 +59672,7 @@
 	(via
 		(at 4.4 4.8)
 		(size 0.45)
-		(drill 0.2)
+		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
 		(net "PDM_CLK")
 		(uuid "27c32a0b-5ab9-4881-a087-988447e2f9c1")

@@ -17,7 +17,7 @@
 				)
 			)
 		)
-		(property "Value" "STM8151G6U6"
+		(property "Value" "STM8L151G6U6"
 			(at 7.62 15.24 0)
 			(effects
 				(font
@@ -61,7 +61,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "STM8151G6U6"
+		(property "MPN" "STM8L151G6U6TR"
 			(at 0 0 0)
 			(effects
 				(font

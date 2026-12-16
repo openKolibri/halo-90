@@ -879,7 +879,7 @@
 								)
 							)
 						)
-						(number "3"
+						(number "2"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -912,7 +912,7 @@
 								)
 							)
 						)
-						(number "2"
+						(number "3"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -1706,7 +1706,7 @@
 						)
 					)
 				)
-				(property "Value" "STM8151G6U6"
+				(property "Value" "STM8L151G6U6"
 					(at 7.62 15.24 0)
 					(effects
 						(font
@@ -1750,7 +1750,7 @@
 						(hide yes)
 					)
 				)
-				(property "MPN" "STM8151G6U6"
+				(property "MPN" "STM8L151G6U6TR"
 					(at 0 0 0)
 					(effects
 						(font
@@ -2571,7 +2571,7 @@
 					(pin passive line
 						(at -3.81 0 0)
 						(length 2.54)
-						(name "K"
+						(name "A"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -2589,7 +2589,7 @@
 					(pin passive line
 						(at 3.81 0 180)
 						(length 2.54)
-						(name "A"
+						(name "K"
 							(effects
 								(font
 									(size 1.27 1.27)
@@ -22236,6 +22236,28 @@
 				)
 			)
 		)
+		(property "MPN" "BAT-HLD-001"
+			(at 250.19 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "TE Connectivity"
+			(at 250.19 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "a91dcdba-1970-470e-a606-51268b2f015f")
 		)
@@ -23444,7 +23466,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "STM8151G6U6"
+		(property "Value" "STM8L151G6U6"
 			(at 215.5033 24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23510,7 +23532,7 @@
 				)
 			)
 		)
-		(property "MPN" "STM8151G6U6"
+		(property "MPN" "STM8L151G6U6TR"
 			(at 213.36 40.64 0)
 			(hide yes)
 			(show_name no)

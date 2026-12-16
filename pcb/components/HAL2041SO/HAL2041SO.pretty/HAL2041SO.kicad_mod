@@ -166,7 +166,7 @@
 		)
 		(uuid "5f0f0fc6-4648-4f44-bfab-5d8e45cc6f81")
 	)
-	(pad "2" smd rect
+	(pad "3" smd rect
 		(at -1.2 0.95 90)
 		(size 0.7 1)
 		(layers "F.Cu" "F.Mask" "F.Paste")
@@ -183,7 +183,7 @@
 		)
 		(uuid "67f510ad-ee0c-4612-b9dc-3cbe08601ee6")
 	)
-	(pad "3" smd rect
+	(pad "2" smd rect
 		(at 1.2 0 90)
 		(size 0.7 1)
 		(layers "F.Cu" "F.Mask" "F.Paste")

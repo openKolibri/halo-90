@@ -1,8 +1,8 @@
 #!/bin/bash
 # Regenerates everything in the docs that comes from the KiCad project.
 #   pcb/export.sh docs          BOM, schematic, layer images, assembly drawing
-#   pcb/export.sh fab           gerbers, drill, placement and BOM in pcb/fab/ (git-ignored)
-#   pcb/export.sh fab --force   the same, even though DRC reports errors
+#   pcb/export.sh fab           gerbers and the JLCPCB placement and BOM files, in pcb/fab/ (git-ignored)
+#   pcb/export.sh fab --force   the same, even though DRC reports new errors
 # Needs KiCad 10, and for docs also librsvg, poppler and imagemagick.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -13,8 +13,8 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 
 bom() {
   "$K" sch export bom halo-90.kicad_sch -o "$1" --group-by Value,Footprint,MPN \
-    --fields 'Reference,${QUANTITY},Value,Footprint,MPN,Manufacturer' \
-    --labels 'Reference,Quantity,Value,Footprint,MPN,Manufacturer' >/dev/null
+    --fields 'Reference,${QUANTITY},Value,Footprint,MPN,Manufacturer,LCSC Part #' \
+    --labels 'Reference,Quantity,Value,Footprint,MPN,Manufacturer,LCSC Part #' >/dev/null
 }
 
 svg() {  # output, layers
@@ -33,16 +33,8 @@ docs)
     magick "$T/L$i.png" -colors 32 ../docs/layers/L$i.png
     i=$((i + 1))
   done
-  # The fabrication layer, darkened. BT1 is drawn on the front by mistake, so leave it out.
-  python3 - $B "$T/board.kicad_pcb" <<'P'
-import re, sys
-t = open(sys.argv[1]).read()
-for m in re.finditer(r'\n\t\(footprint ".*?\n\t\)', t, re.S):
-    if '"Reference" "BT1"' in m[0]:
-        t = t.replace(m[0], m[0].replace('"F.Fab"', '"B.Fab"'))
-open(sys.argv[2], 'w').write(t)
-P
-  B="$T/board.kicad_pcb" svg "$T/fab.svg" F.Fab
+  # The fabrication layer, darkened.
+  svg "$T/fab.svg" F.Fab
   sed -i.bak 's/#AFAFAF/#3A3A3A/g' "$T/fab.svg"
   rsvg-convert -w 1800 -b white "$T/fab.svg" -o "$T/fab.png"
   magick "$T/fab.png" -colors 16 ../docs/pcbAssembly/assemblyDraw.png
@@ -54,16 +46,25 @@ P
   magick "$T/sch.png" -colors 64 ../docs/design/hardware/schematic.png
   ;;
 fab)
-  if ! "$K" pcb drc $B -o "$T/drc.rpt" --severity-error --exit-code-violations >/dev/null; then
-    grep '^\[' "$T/drc.rpt" | sort | uniq -c
-    [ "${2:-}" = --force ] || { echo "DRC has errors; nothing exported. See docs/manufacturing.md."; exit 1; }
-  fi
+  "$K" pcb drc $B -o "$T/drc.json" --format json --severity-error >/dev/null
+  # Known and accepted, see docs/manufacturing.md: parts placed closer than their courtyards,
+  # silkscreen clipped by pads, and the battery holder's pads at the board edge and over J1's holes.
+  python3 - "$T/drc.json" <<'P' || [ "${2:-}" = --force ] || { echo "Nothing exported. See docs/manufacturing.md."; exit 1; }
+import collections, json, sys
+d = json.load(open(sys.argv[1]))
+known = lambda v: v['type'] in ('courtyards_overlap', 'silk_over_copper') or (
+    v['type'] in ('copper_edge_clearance', 'solder_mask_bridge') and any('of BT1' in i['description'] for i in v['items']))
+new = [v for v in d['violations'] + d['unconnected_items'] if not known(v)]
+print('DRC, accepted:', dict(collections.Counter(v['type'] for v in d['violations'] if known(v))))
+for v in new: print('DRC, NEW:', v['type'], '-', ' / '.join(i['description'] for i in v['items']))
+sys.exit(bool(new))
+P
   rm -rf fab; mkdir fab
   "$K" pcb export gerbers $B -o fab/ --subtract-soldermask \
     --layers F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.SilkS,B.SilkS,Edge.Cuts >/dev/null
   "$K" pcb export drill $B -o fab/ --excellon-separate-th >/dev/null
-  "$K" pcb export pos $B -o fab/placement.csv --format csv --units mm --side both >/dev/null
-  bom fab/bom.csv
+  (cd fab && zip -q gerbers.zip *.g* *.drl)
+  python3 jlc.py fab
   ls fab
   ;;
 *) sed -n '2,6p' "$0"; exit 1 ;;
