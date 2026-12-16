@@ -66,7 +66,7 @@ Parameters, their working ranges and the comparison with the original CAD are in
 
 ## The renders
 
-`render.py --draft` gives a quick look in about a minute, and a full run takes about 20. You can name single shots. The cameras do not move between runs, so GitHub's image comparison shows exactly what a commit changed. See the [render README](../case/render/README.md).
+`render.py --draft` gives a quick look in about a minute, and a full run takes about 45. You can name single shots. The cameras do not move between runs, so GitHub's image comparison shows exactly what a commit changed. See the [render README](../case/render/README.md).
 
 ## The firmware
 

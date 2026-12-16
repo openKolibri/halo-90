@@ -59,6 +59,35 @@ def printed(name, colour, layer=.2, **inputs):
     link(bump.outputs[0], t.nodes['Principled BSDF'].inputs['Normal'])
     return m
 
+def see_through(name, colour, finish='frosted', density=6.):
+    """Tinted see-through plastic. The tint is in the volume, so thick parts look deeper, as they do in real plastic.
+
+    colour is the light that gets through (0 to 1). finish is 'clear' (polished, moulded), 'frosted' (moulded with
+    a satin inside) or 'printed' (hazy, with a ridge at every 0.2 mm layer).
+    """
+    rough, milk = dict(clear=(.02, 0.), frosted=(.14, .24), printed=(.30, .30))[finish]
+    m = printed(name, (1, 1, 1)) if finish == 'printed' else principled(name, (1, 1, 1))
+    t, link = m.node_tree, m.node_tree.links.new
+    body, out = t.nodes['Principled BSDF'], t.nodes['Material Output']
+    for key, value in {'Subsurface Weight': 0, 'Transmission Weight': 1, 'IOR': 1.5, 'Roughness': rough, 'Specular IOR Level': .5}.items():
+        body.inputs[key].default_value = value
+    haze, mix = node(m, 'ShaderNodeBsdfTranslucent'), node(m, 'ShaderNodeMixShader')
+    haze.inputs['Color'].default_value = (*[.35 + .65 * c for c in colour], 1)
+    mix.inputs[0].default_value = milk
+    link(body.outputs[0], mix.inputs[1])
+    link(haze.outputs[0], mix.inputs[2])
+    # Lamps shine straight through instead of being bent. That gives tinted shadows without noisy caustics.
+    ray, gate, through = node(m, 'ShaderNodeLightPath'), node(m, 'ShaderNodeMixShader'), node(m, 'ShaderNodeBsdfTransparent')
+    through.inputs[0].default_value = (*[1 - .6 * milk] * 3, 1)
+    link(ray.outputs['Is Shadow Ray'], gate.inputs[0])
+    link(mix.outputs[0], gate.inputs[1])
+    link(through.outputs[0], gate.inputs[2])
+    link(gate.outputs[0], out.inputs['Surface'])
+    tint = node(m, 'ShaderNodeVolumeAbsorption')
+    tint.inputs['Color'].default_value, tint.inputs['Density'].default_value = (*colour, 1), density
+    link(tint.outputs[0], out.inputs['Volume'])
+    return m
+
 def soldermask(name, colour):
     """Glossy lacquer. The bevel softens the step where it runs over a track."""
     m = principled(name, colour, .33, Coat_Weight=.35, Coat_Roughness=.12)
@@ -113,6 +142,13 @@ MATERIALS = dict(
 )
 PART_MATERIAL = dict(caseTop='case_lid', caseBottom='case_tray', earringHoop='hoop', backCover='cover', ejector='ejector', alignBase='tool_base',
                      alignTop='tool_top', cell='cell', magnet5='magnet', magnet2='magnet', earwire='wire', lever='wire', rivet='wire')
+
+# See-through plastics to try on the case: the light each one lets through, and how strongly it is tinted.
+CASE_COLOURS = {
+    'Teal': ((.08, .80, .84), 2.8), 'Blueberry': ((.12, .42, .98), 2.8), 'Grape': ((.60, .24, .90), 2.8),
+    'Strawberry': ((.98, .20, .40), 2.8), 'Tangerine': ((1., .58, .08), 2.8), 'Lime': ((.74, .96, .10), 2.8),
+    'Console green': ((.12, .88, .20), 3.2), 'Smoke': ((.46, .47, .50), 2.8), 'Crystal': ((.95, .98, .99), 1.5),
+}
 
 # ---------------------------------------------------------------- meshes
 
@@ -457,6 +493,97 @@ def leds_compare():
     backdrop(s, -.46, (.30, .31, .33), vertical=False)
     softboxes(s, (0, 0, 0), .4)
 
+def tinted_case(colour, finish):
+    """The case's two meshes in a see-through plastic, as a `swap` for add()."""
+    swap = {}
+    for part in ['caseTop', 'caseBottom']:
+        key = swap[part] = f'{part} {colour} {finish}'
+        if key not in MESHES:
+            name = f'{colour}, {finish}'
+            light, density = CASE_COLOURS[colour]
+            mesh = MESHES[key] = MESHES[part].copy()
+            mesh.name = key
+            mesh.materials.clear()
+            mesh.materials.append(bpy.data.materials.get(name) or see_through(name, light, finish, density))
+    return swap
+
+def see_through_shot(name, *args, **kwargs):
+    s = shot(name, *args, exposure=.5, **kwargs)
+    # Plain grey surroundings: the studio photo's lamps would be mirrored in the flat lid and hide what is inside.
+    s.world = bpy.data.worlds.get('Plain')
+    if not s.world:
+        s.world = bpy.data.worlds.new('Plain')
+        s.world.use_nodes = True
+        back = s.world.node_tree.nodes['Background']
+        back.inputs[0].default_value, back.inputs[1].default_value = (.62, .65, .68, 1), .42
+    s.cycles.max_bounces, s.cycles.transmission_bounces, s.cycles.transparent_max_bounces = 32, 28, 32
+    s.cycles.samples = 64 if DRAFT else 400
+    return s
+
+def soft_light(scene, target, level, spread=1.):
+    """Softboxes that light the plastic but are not mirrored in its flat lid. One low strip is left to catch the bevels.
+    `spread` moves them out and enlarges them for a wide scene."""
+    t = Vector(target)
+    softboxes(scene, target, level)
+    for o in scene.objects:
+        if o.type != 'LIGHT': continue
+        o.location = t + (o.location - t) * spread
+        o.data.size, o.data.size_y, o.data.energy = o.data.size * spread, o.data.size_y * spread, o.data.energy * spread ** 2
+        o.visible_glossy = o.visible_transmission = False
+    area(scene, 'Highlight strip', t + Vector((-9, 22, 4)) * spread, t, (30 * spread, 2 * spread), 260 * level * spread ** 2)
+    for o in scene.objects:
+        if o.type == 'LIGHT': o.visible_camera = False
+
+def label(scene, text, at, size=.42):
+    """Lettering lying on the table."""
+    curve = bpy.data.curves.new(f'Label {text}', 'FONT')
+    curve.body, curve.size, curve.align_x = text, size, 'CENTER'
+    curve.materials.append(bpy.data.materials.get('Lettering') or principled('Lettering', (.05, .055, .06), .7))
+    o = bpy.data.objects.new(f'Label {text}', curve)
+    o.location = at
+    scene.collection.objects.link(o)
+
+LYING = Matrix.Rotation(math.pi / 2, 4, 'Z')        # the case's long side from left to right
+
+def case_colours():
+    """The closed case in every colour, frosted, with the earrings showing through."""
+    s = see_through_shot('case-translucent-colours', (0, -24, 43), (0, -.55, 0), 63, (2400, 1600))
+    for i, colour in enumerate(CASE_COLOURS):
+        x, y = (i % 3 - 1) * 8.7, (1 - i // 3) * 5.7
+        add(s, 'storage-case', Matrix.Translation((x, y, 0)) @ LYING, swap=tinted_case(colour, 'frosted'))
+        label(s, colour, (x, y - 2.72, .005))
+    backdrop(s, 0, (.80, .80, .79), 30)
+    soft_light(s, (0, 0, 0), .9, 2)
+
+def case_finishes():
+    """One colour as polished, satin and 3D-printed plastic."""
+    s = see_through_shot('case-translucent-finishes', (0, -24, 27), (0, -.5, .3), 49, (2400, 800))
+    for x, finish, text in [(-8.4, 'clear', 'Clear'), (0, 'frosted', 'Frosted'), (8.4, 'printed', '3D printed')]:
+        add(s, 'storage-case', Matrix.Translation((x, 0, 0)) @ LYING, swap=tinted_case('Teal', finish))
+        label(s, text, (x, -2.85, .005))
+    backdrop(s, 0, (.80, .80, .79), 26)
+    soft_light(s, (0, 0, 0), .8, 1.6)
+
+def case_green():
+    """Closed, in clear green: the earrings and magnets show inside."""
+    s = see_through_shot('case-translucent-green', (-8, -15, 13.5), (0, 0, .75), 80, (2000, 1500), 16)
+    add(s, 'storage-case', Matrix.Rotation(math.radians(62), 4, 'Z'), swap=tinted_case('Console green', 'clear'))
+    backdrop(s, 0, (.74, .75, .75), 24)
+    soft_light(s, (0, 0, .8), 1.1)
+    back = area(s, 'Back light', (2, 14, 7), (0, 0, .8), (12, 5), 1500)
+    back.visible_glossy = back.visible_transmission = back.visible_camera = False
+
+def case_teal():
+    """Open, in frosted teal. The lid's magnets are away, so the earrings are awake."""
+    s = see_through_shot('case-translucent-teal', (-9.5, -15.5, 14.5), (-.1, .1, .5), 72, (2000, 1500), 14, glow=3)
+    swap = tinted_case('Teal', 'frosted')
+    tray = Matrix.Translation((-2.5, 0, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z')
+    add(s, 'storage-case', tray, skip=('magnet5:2', 'magnet5:4', 'magnet2', 'caseTop'), swap=swap)
+    over = Matrix.Translation((2.9, .4, 1.64)) @ Matrix.Rotation(math.radians(-10), 4, 'Z') @ Matrix.Rotation(math.pi, 4, 'Y')
+    add(s, 'storage-case', over, skip=('caseBottom', 'magnet5:1', 'magnet5:3', 'board', 'earringHoop', 'cell', 'earwire', 'lever', 'rivet'), swap=swap)
+    backdrop(s, 0, (.74, .74, .73), 26)
+    soft_light(s, (0, 0, .8), .95)
+
 CONCEPTS = {}
 
 def concept(option):
@@ -495,6 +622,8 @@ def board_shot(name, flip):
 
 SHOTS = {'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
+         'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
+         'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
          'earring-exploded': exploded, 'case-open': case_open, 'alignment-tool': tool,
          'board-front': lambda: board_shot('board-front', False), 'board-back': lambda: board_shot('board-back', True)}
 
@@ -519,8 +648,8 @@ if '--build-only' not in ARGS:
     out = DATA / 'draft' if DRAFT else HERE / 'images'
     for name in [a for a in ARGS if not a.startswith('-')] or SHOTS:
         s = bpy.data.scenes[name]
-        # The LED study's pictures sit beside its drawings.
-        folder = HERE.parent.parent / 'docs/concepts' if name.startswith('leds') and not DRAFT else out
+        # Pictures of ideas sit beside the documents about them.
+        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent')) and not DRAFT else out
         s.render.filepath = str(folder / f'{name}.jpg')
         bpy.ops.render.render(write_still=True, scene=name)
         print('rendered', name, flush=True)

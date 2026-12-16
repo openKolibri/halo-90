@@ -20,11 +20,11 @@ blender -b --factory-startup -P render.py -- --draft           # quick look, abo
 blender -b --factory-startup -P render.py                      # halo-90.blend and images/
 ```
 
-Add shot names to render only those, for example `-- case-open board-front`. Add `--build-only` to write just the `.blend`. A full run takes about 20 minutes on an Apple M3. It was made with Blender 5.2.1.
+Add shot names to render only those, for example `-- case-open board-front`. Add `--build-only` to write just the `.blend`. A full run takes about 45 minutes on an Apple M3. It was made with Blender 5.2.1.
 
 `render.py` overwrites `halo-90.blend`, so make lasting changes in the script. Cameras stay put between runs, so committing the images lets you compare a design change in the git history.
 
-The two `leds-0201` shots belong to the [0201 LED study](../../docs/concepts/leds-0201.md) and are saved beside it.
+The two `leds-0201` shots belong to the [0201 LED study](../../docs/concepts/leds-0201.md) and are saved beside it. So are the four `case-translucent` shots, for the [see-through case](../../docs/concepts/translucent-case.md).
 
 ## What is in the scene
 

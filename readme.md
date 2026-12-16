@@ -6,7 +6,7 @@ A distinct ring of light. An ethereal glow. Ninety lights, all controllable, pow
 > **You are on `1v0`, a development branch.** It takes the earring from a working prototype to something that can be manufactured. The copper is still that of the 0v9 board ordered in June 2026; the printed parts have not been printed yet. All product pictures on this page are renders of the current design files, unless marked otherwise. For the finished 0v5 earring, with its button, light modes and cast cases, read the [0v5 manual][0v5].
 
 * **[Manufacturing](docs/manufacturing.md)**: what to fix before ordering, board and part lists, assembly, tests
-* **[Design ideas](docs/concepts/README.md)**: the new back cover, and a study of 132 to 156 smaller LEDs
+* **[Design ideas](docs/concepts/README.md)**: the new back cover, a study of 132 to 156 smaller LEDs, and a see-through case
 * **[Making changes](docs/making-changes.md)**: how to edit the board, parts and firmware, and update what depends on them
 
 ## Contents
@@ -142,6 +142,20 @@ An even earlier full cover over the LEDs was only a test. Its model is still the
 The case holds both earrings with their earwires attached. Four large magnets close it and two small ones in the lid put the earrings to sleep. It is 39 × 74 × 16.4 mm closed, with corners cut to show which way round the lid goes.
 
 Case, hoop, covers and tools are parametric [SolidCraft designs](./case/solidcraft/). All but the back cover and ejector were checked against the [original Onshape CAD](./case/onshape/). The colours in the [renders](./case/render/) are only examples.
+
+### See-through colours
+
+The same case in tinted see-through plastic, in the spirit of the iMac G3 and the special-edition Xbox consoles. An idea only: the [page about it](docs/concepts/translucent-case.md) covers how each finish could be made.
+
+![The case in nine see-through colours](./docs/concepts/case-translucent-colours.jpg)
+
+| Console green, clear, closed | Teal, frosted, open |
+| --- | --- |
+| ![Closed case in clear green](./docs/concepts/case-translucent-green.jpg) | ![Open case in frosted teal](./docs/concepts/case-translucent-teal.jpg) |
+
+Teal in three finishes: clear, frosted, and as a 3D print in see-through PETG would look.
+
+![Teal in three finishes](./docs/concepts/case-translucent-finishes.jpg)
 
 ### Magnets
 
