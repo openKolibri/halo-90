@@ -12,6 +12,8 @@ import build
 
 ROOT = Path(__file__).resolve().parent
 TRIALS = {
+    'backCover': dict(boardD=[23.6, 24.4], boardT=[.6, 1, 1.6], fit=[.05, .15], layer=[.15, .25], cupIn=[.25, .45], loopR=[.6, .8], loopT=[1.3, 1.6], cellRoom=[10.1, 10.25]),
+    'ejector': dict(fit=[.05, .15], layer=[.15, .25], cellRoom=[10.1, 10.25]),
     'cover': dict(boardD=[20, 22, 26, 28], wall=[1, 1.1, 1.5, 2], eyeD=[1, 1.5], boardT=[.6, .7, 1, 1.6], fit=[.05, .2], cavity=[1.5, 2.2], micGap=[.1, .5]),
     'earringHoop': dict(boardD=[20, 22, 26, 28], layer=[.1, .3], nozzle=[.3, .5], eyeD=[1, 1.5], boardT=[.6, 1], fit=[.05, .2]),
     'caseTop': dict(boardD=[22, 26], caseL=[70, 80], caseW=[42], largeD=[4, 6], skin=[2.4], fit=[.2]),

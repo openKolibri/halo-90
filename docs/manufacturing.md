@@ -2,37 +2,42 @@
 
 What has to be settled before ordering, then how to order, build and check the parts. The facts here were read from the KiCad project, the CAD and the datasheets on 2026-12-16.
 
-**What has been built:** the tracks, vias, part positions and copper text are identical to the 0v9 board ordered on 2026-06-21 (commit `206fccd`), and the firmware was developed on that board. The silkscreen has changed since. The case, hoop, cover and tools have not been printed.
+**What has been built:** the 0v9 board ordered on 2026-06-21 (commit `206fccd`), on which the firmware was developed. The tracks and part positions are still the same. One via and the lettering have changed since. The case, hoop, cover and tools have not been printed.
 
-## Fix before ordering
+## Board fixes made for 1v0
 
-`pcb/export.sh fab` refuses to export while KiCad's design rule check (DRC) reports errors. It reports 198 today, and no unconnected nets. Most come from one footprint mistake.
+| Problem | Fix |
+| --- | --- |
+| The copper lettering "sawaiz" was 0.05 mm from SDA and PWR_MIC, under the 0.127 mm rule | Moved to the silkscreen, where it cannot short anything |
+| The battery holder's outline was printed across the front and the LEDs | Mirrored and moved to the back |
+| One via (PDM_CLK) had a 0.2 mm drill, under the 0.25 mm rule | 0.3 mm, like the others |
+| The LED symbol had its two pin names swapped | Pin 1 is now K, as in the datasheet. Pads and nets did not change. |
+| The hall sensor's pins 2 and 3 were numbered the other way round from the datasheet and JLCPCB | Renumbered: 2 is GND, 3 is OUT. Pads and nets did not change. |
+| U1 was listed as `STM8151G6U6`, BT1 had no part number | `STM8L151G6U6TR` and `BAT-HLD-001` |
+| The light sensor had a resistor as its 3D model | [New model](../pcb/components/ALS-PT19/ALS-PT19.step) from the datasheet |
 
-### Blockers
+The design rule check (DRC) went from 198 errors to 35, with no unconnected nets. What is left was on the 0v9 board too:
 
-| | Problem | Where | Fix |
-| --- | --- | --- | --- |
-| 1 | **Copper text too close to tracks.** The "sawaiz" lettering is 0.05 mm from SDA and from PWR_MIC, and closer than the 0.127 mm rule to a ground track and to C5. A short there would disable the accelerometer or microphone. The 0v9 order had the same spacing, so some boards come out fine, but it is a risk to yield. | Front, around x -0.8, y 2.9 in KiCad | Move the text, make it smaller, or put it on the silkscreen |
-| 2 | **Battery holder outline on the wrong side.** BT1 sits on the back, but its outline is drawn on the front layers. It came in with the footprint update of 2026-08-27, after the 0v9 order. It would be printed across the face and the LEDs, and it causes 156 of the 198 errors. | BT1 footprint | Move its `F.SilkS`, `F.Fab` and `F.CrtYd` items to the back. Tried on a copy: 198 errors became 42. |
-| 3 | **One via is too small.** 0.2 mm drill, where the board rule is 0.25 mm. | PDM_CLK, x 4.4, y 4.8 in KiCad | Use the 0.3 mm drill of the other vias |
-| 4 | **LED pin names are swapped in the symbol.** The datasheet says pin 1 is the cathode; the symbol calls pin 1 "A". The copper, silkscreen mark and firmware are right. | `XL-1005SURC.kicad_sym` | Swap the two pin names only. Do not swap pads or nets. |
-| 5 | **Two BOM fields.** U1 is listed as `STM8151G6U6`; the part is `STM8L151G6U6`. BT1 has no part number. | Schematic | Correct U1's MPN; give BT1 `BAT-HLD-001`, Linx Technologies |
+| Count | What | Why it is accepted |
+| ---: | --- | --- |
+| 20 | Silkscreen clipped by pads | The fab trims it |
+| 10 | Courtyard overlaps | Small parts near the centre are packed tightly. The smallest gap between two bodies is 0.3 mm. |
+| 3 | Solder mask bridge, J1 over BT1 | J1's alignment holes go through the battery's ground pad. They are unplated. |
+| 2 | BT1's +3V pads reach the board edge | Question 3 below |
 
-The renders show problem 2 as white lines across the LEDs:
+`pcb/export.sh fab` accepts exactly these kinds and stops on anything else.
 
-![Front of the board, with the battery outline printed across it](../case/render/images/board-front.jpg)
+## Before ordering
 
 ### Decide
 
 | | Question | Today |
 | --- | --- | --- |
-| 6 | Board revision | Mark the fixed board as 1v0. Today the copper says `0v9`, the back silkscreen `KOLIBRI 2026-06`, the schematic title block `0V8` |
-| 7 | Mask colour and finish | KiCad says green and no finish. The renders and earlier boards are black with gold (ENIG). |
-| 8 | Battery pads at the board edge | BT1's two +3V pads reach the edge (0 mm). Ask the fab to accept it, or pull the pads in by 0.2 mm or more. |
-| 9 | Battery contact under the connector | J1's three alignment holes go through the battery's ground pad, which gives 3 solder mask errors. The holes are unplated, so this is probably acceptable. |
-| 10 | Case tray | Two support pads cut 0.26 mm³ into the battery holder's corners on each earring. Trim the pads, or let the plastic give. |
-
-After fix 2, 10 courtyard overlaps and 20 silkscreen warnings between small parts remain. The smallest gap between two component bodies near the centre is 0.3 mm, so ask the assembler about it, then waive these in KiCad.
+| 1 | Board revision | Mark the fixed board as 1v0. Today the copper says `0v9`, the back silkscreen `KOLIBRI 2026-06`, the schematic title block `0V8` |
+| 2 | Mask colour and finish | KiCad says green and no finish. The renders and earlier boards are black with gold (ENIG). |
+| 3 | Battery pads at the board edge | BT1's two +3V pads reach the edge (0 mm). Ask the fab to accept it, or pull the pads in by 0.2 mm or more. |
+| 4 | Case tray | Two support pads cut 0.26 mm³ into the battery holder's corners on each earring. Trim the pads, or let the plastic give. |
+| 5 | Case for covered earrings | The case fits earrings in the open hoop. With the back cover they do not go in: the tray's recess is 22 mm wide, the cover needs about 27 mm, and the ejector's button needs room at the bottom. |
 
 ### Test on the first boards
 
@@ -48,9 +53,9 @@ After fix 2, 10 courtyard overlaps and 20 silkscreen warnings between small part
 | Layers, thickness | 4, 0.8 mm |
 | Copper | 35 µm (1 oz) on all four layers, as set in KiCad. Confirm the inner layers with the fab: 0.5 oz is more common. |
 | Track and gap | 0.127 mm (5 mil) |
-| Smallest drill | 0.25 mm after fix 3 |
+| Smallest drill | 0.25 mm |
 | Material | FR4 |
-| Mask, silkscreen, finish | Black, white, ENIG (see 7) |
+| Mask, silkscreen, finish | Black, white, ENIG (see question 2) |
 | Edge | Routed and smooth: it is worn against skin |
 | Electrical test | Yes |
 
@@ -58,30 +63,60 @@ After fix 2, 10 courtyard overlaps and 20 silkscreen warnings between small part
 | --- | --- | --- | --- |
 | ![Front copper](layers/L0.png) | ![Inner copper 1](layers/L1.png) | ![Inner copper 2](layers/L2.png) | ![Back copper](layers/L3.png) |
 
-After the fixes, create the order files:
+## Ordering from JLCPCB
 
 ```bash
 pcb/export.sh fab
 ```
 
-This writes gerbers, drill files, placement and BOM to `pcb/fab/`, which git ignores. Look at them in a gerber viewer before ordering. To get a quote before the fixes are in, add `--force`.
+This writes everything to `pcb/fab/`, which git ignores:
+
+| File | Upload as |
+| --- | --- |
+| `gerbers.zip` | Gerber file: layers, mask, silkscreen, outline and drills |
+| `bom-jlc.csv` | BOM, with JLCPCB part numbers |
+| `placement-jlc.csv` | CPL (pick and place) file |
+
+Choose **Standard PCBA**: JLCPCB does not offer the accelerometer and the microphone with Economic assembly. Choose assembly on both sides if JLCPCB should also fit the battery holder.
+
+### Part orientation
+
+KiCad and JLCPCB do not always agree on which way round a part is at 0°. Send JLCPCB `placement-jlc.csv`, not KiCad's own placement file. [jlc.py](../pcb/jlc.py) turns each part so that JLCPCB's footprint lands on ours, and stops if the pads do not match or a part number differs.
+
+| Part | JLCPCB's angle compared with KiCad | Largest pad offset |
+| --- | --- | ---: |
+| **U3 hall sensor** | **turned 180°** | 0.07 mm |
+| **BT1 battery holder** | **turned 180°** | 0.20 mm (its pads are wider) |
+| LEDs, U1, U2, Q1, Q2 | the same | under 0.03 mm |
+| Resistors, capacitors | no direction | |
+
+JLCPCB's pad positions were read from its part pages on 2026-12-16 and are kept in [jlc-footprints.json](../pcb/jlc-footprints.json). Add a part there if you change one.
+
+**Look at JLCPCB's placement preview before paying.** It is the only check of the finished order:
+
+- **U3:** the side with one lead faces the accelerometer (U2); the two leads face the top of the board.
+- **BT1:** on the back, with the scalloped edge towards the top of the board. JLCPCB's handling of parts on the back could not be tried without uploading, so check this one first. Both side tabs are +, so a wrong turn would still power the board, but the cell could not slide in.
+- **LEDs:** cathode towards the centre, all the way round.
+- **U1:** pin 1 at the top right. **U2:** pin 1 at the top left.
 
 ## Components
 
-| Ref | Qty | Part | Manufacturer | Description |
-| --- | ---: | --- | --- | --- |
-| D1–D90 | 90 | XL-1005SURC | Xinglight | Red LED, 625 nm, 0402 |
-| U1 | 1 | STM8L151G6U6 | STMicroelectronics | Microcontroller, UFQFPN28 |
-| U2 | 1 | SC7A20HTR | Silan | Accelerometer |
-| U3 | 1 | HAL2041SO | Hallwee | Hall switch |
-| Q1 | 1 | ALS-PT19-315C/L177/TR8 | Everlight | Ambient light sensor |
-| Q2 | 1 | SPH0641LU4H-1 | Knowles | Digital (PDM) microphone |
-| C1–C3, C5 | 4 | CL05B104KO5NNNC | Samsung | 100 nF, 0402 |
-| C4 | 1 | CL05A106MQ5NUNC | Samsung | 10 µF, 0402 |
-| R1–R5 | 5 | 0402WGF1002TCE | Uniroyal | 10 kΩ, 0402 |
-| BT1 | 1 | BAT-HLD-001 | Linx Technologies | CR2032 holder, on the back |
+| Ref | Qty | Part | JLCPCB | Manufacturer | Description |
+| --- | ---: | --- | --- | --- | --- |
+| D1–D90 | 90 | XL-1005SURC | C25503345 | Xinglight | Red LED, 625 nm, 0402 |
+| U1 | 1 | STM8L151G6U6TR | C85325 | STMicroelectronics | Microcontroller, UFQFPN28 |
+| U2 | 1 | SC7A20HTR | C19274408 | Silan | Accelerometer |
+| U3 | 1 | HAL2041SO | C22400320 | Hallwee | Hall switch |
+| Q1 | 1 | ALS-PT19-315C/L177/TR8 | C146233 | Everlight | Ambient light sensor |
+| Q2 | 1 | SPH0641LU4H-1 | C2879853 | Knowles | Digital (PDM) microphone |
+| C1–C3, C5 | 4 | CL05B104KO5NNNC | C1525 | Samsung | 100 nF, 0402 |
+| C4 | 1 | CL05A106MQ5NUNC | C15525 | Samsung | 10 µF, 0402 |
+| R1–R5 | 5 | 0402WGF1002TCE | C25744 | Uniroyal | 10 kΩ, 0402 |
+| BT1 | 1 | BAT-HLD-001 | C7501066 | TE Connectivity (Linx) | CR2032 holder, on the back |
 
-That is 10 different parts and 106 placements: 105 on the front, 1 on the back. J1, TP1 and TP2 also appear in [bom.csv](../pcb/bom.csv) and the placement file. They are bare pads, so **mark them do-not-fit**.
+That is 10 different parts and 106 placements: 105 on the front, 1 on the back. J1, TP1 and TP2 are bare pads. They appear in [bom.csv](../pcb/bom.csv) but not in the JLCPCB files.
+
+All ten were in stock at JLCPCB on 2026-12-16. The two to watch are the battery holder (365) and the microcontroller (939).
 
 ![Assembly drawing](pcbAssembly/assemblyDraw.png)
 
@@ -89,10 +124,10 @@ The clipped corner or filled end marks pin 1. On the LEDs that is the cathode, w
 
 ### Notes for the assembler
 
-- **LED direction.** Cathode (green mark) towards the centre, on all 90. Ask for a photo of the first board before the rest are built. KiCad and the assembler may count rotation from different starting angles.
+- **LED direction.** Cathode (green mark) towards the centre, on all 90. Ask for a photo of the first board before the rest are built.
 - **Moisture.** The LEDs are MSL 3–4: keep them sealed, or bake them before soldering. They may go through reflow at most twice.
 - **Microphone.** Do not wash, brush or ultrasonically clean the board after reflow, and keep vacuum and compressed air away from the sound hole. Use no-clean flux.
-- **Battery holder.** Fit it after reflow, by hand, in the alignment tool.
+- **Battery holder.** It has to be on the board before the back cover goes on. JLCPCB can fit it, or solder it by hand: free-hand, or in the alignment tool together with a hoop.
 
 ## Printed parts
 
@@ -100,12 +135,37 @@ Print from the STEP files in [case/solidcraft/step](../case/solidcraft/step/).
 
 | Part | Per pair | Size (mm) | Notes |
 | --- | ---: | --- | --- |
-| `earringHoop` or `cover` | 2 | 26.6 × 30.7 × 1.8 or 26.6 × 31.1 × 3.8 | One or the other per earring. Print the cover in translucent material. |
+| `backCover` with `ejector`, or `earringHoop` | 2 | 26.6 × 31.5 × 5.9 with 15.9 × 19.3 × 3, or 26.6 × 30.7 × 1.8 | One or the other per earring |
 | `caseTop`, `caseBottom` | 1 each | 39 × 74 × 8.2 and 39 × 74 × 11.2 | |
 | `alignBase`, `alignTop` | 1 set | 26.6 × 40 × 8 and 26.6 × 40 × 11 | Tool, reusable |
 | `magnetJig` | 1 | 27.2 × 28.9 × 27.2 | Tool, reusable |
 
-The models assume a 0.4 mm nozzle and 0.2 mm layers. Earlier cases were printed in PLA at 20 % gyroid infill and scaled to 100.2 % for shrinkage; take that as a starting point. Print one hoop and one cover first, and check the fit on a real board: the clearance is only 0.1 mm.
+The models assume a 0.4 mm nozzle and 0.2 mm layers. Earlier cases were printed in PLA at 20 % gyroid infill and scaled to 100.2 % for shrinkage; take that as a starting point. Print one back cover or hoop first, and check the fit on a real board: the clearance is only 0.1 mm.
+
+### Back cover
+
+Two parts: the frame and the ejector. How they work is described in [design ideas](concepts/back-cover.md).
+
+| On the earring | Changing the cell | The two parts, from behind |
+| --- | --- | --- |
+| ![Back cover, front and back](../case/render/images/earring-cover.jpg) | ![Ejector pressed, and the cell sliding out](../case/render/images/cover-battery.jpg) | ![Frame and ejector](../case/render/images/cover-inside.jpg) |
+
+Settings for a Prusa CORE One with the 0.4 mm high-flow nozzle:
+
+| Setting | Value |
+| --- | --- |
+| Files | [backCover.stl](../case/solidcraft/print/backCover.stl) and [ejector.stl](../case/solidcraft/print/ejector.stl), already lying the right way: the frame on its front rim, the ejector flat |
+| Material | PETG for both. PLA works for the frame, but the ejector's arm may crack after repeated bending. |
+| Profile | 0.20 mm, the standard profile for the high-flow nozzle and the material |
+| Supports | None. The only bridge is 2.8 mm, over the window for the ejector's catch. |
+| Walls | 3 perimeters, Arachne. The thinnest walls are 0.8 to 0.9 mm, which is two lines. |
+| Infill | 100 %. Both parts are nearly all wall. |
+| Brim | 2 to 3 mm on the outside of the frame, which is tall for its narrow rim |
+| Plastic | About 0.7 g together |
+
+Print several at once, or lower the speed: layers this small need time to cool.
+
+They have not been sliced or printed yet. Adjust these in [build.py](../case/solidcraft/build.py) after the first print: `fit` if the board is tight or loose, `cupIn` if it snaps in too hard or falls out, `cellRoom` if the cell rattles or jams at the bottom.
 
 Also needed per case: four 5 × 3 mm and two 2 × 1 mm N35 magnets, and glue that holds nickel to the plastic. Per pair of earrings: two gold-plated leverback earwires and two CR2032 cells.
 
@@ -114,15 +174,14 @@ Also needed per case: four 5 × 3 mm and two 2 × 1 mm N35 magnets, and glue tha
 ![Exploded view](../case/render/images/earring-exploded.jpg)
 
 1. **Inspect** the board: LED direction, solder bridges around U1 and U2.
-2. **Solder the battery holder.** Place the holder, the hoop and the board in the alignment tool, screw it shut with four M3 screws, and solder the holder's two tabs to the pads at the board's edge. The tool is made around the hoop and has not been tried yet, also not for an earring with the cover.
+2. **Solder the battery holder**, if the assembler has not. Place the holder, the hoop and the board in the alignment tool, screw it shut with four M3 screws, and solder the holder's two tabs to the pads at the board's edge. The tool is made around the hoop and has not been tried yet.
 3. **Flash the firmware** through J1 with a TC2030-NL cable and an ST-Link V2, *without a cell fitted*. The connector's 3 V pin is wired straight to the battery, and a CR2032 must not be charged.
 4. **Test** as below.
-5. **Fit the cover**, if used instead of the hoop. It goes on one way only: the notch over the microphone, the eye at the top.
+5. **Fit the back cover**, if used instead of the hoop. First push the ejector into its slot from behind, until its catch clicks into the window. It cannot be fitted once the board is in. Then hold the board with the scalloped edge of the battery holder towards the eye. Tuck the bottom edge under the two lower lips, then press the top in until it snaps.
 6. **Hang the leverback** in the eye and check that it locks.
+7. **Insert the cell** from the top, + side to the back. Swing the earwire forward first. To take the cell out, press the button at the bottom up as far as it goes, then pull the cell out from behind.
 
-| Alignment tool | Notch inside the cover |
-| --- | --- |
-| ![Alignment tool](../case/render/images/alignment-tool.jpg) | ![Cover notch](../case/render/images/cover-inside.jpg) |
+![Alignment tool](../case/render/images/alignment-tool.jpg)
 
 ### Test
 

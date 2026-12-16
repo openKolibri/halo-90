@@ -4,7 +4,7 @@
     python3 assembly.py --keep-board   reuse the last board export
     python3 assembly.py --check    only check the saved assembly for overlapping parts
 
-All parts share one parameter table, so changing boardD there resizes the cover, hoop,
+All parts share one parameter table, so changing boardD there resizes the back cover, hoop,
 tools and case together, and the placements below follow. The board itself comes from
 KiCad with its tracks, pads, zones, silkscreen and solder mask, and does not resize.
 """
@@ -19,7 +19,7 @@ WORK = ROOT / 'generated'            # ignored by git, rebuilt from KiCad
 KICAD = shutil.which('kicad-cli') or '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
 DETAIL = ['--include-tracks', '--include-pads', '--include-zones', '--include-silkscreen',
           '--include-soldermask', '--subst-models', '--cut-vias-in-body']
-COLOURS = {'caseTop': '#2f6fd0', 'caseBottom': '#c2185b', 'cover': '#e8e8ea', 'earringHoop': '#f2f2f2',
+COLOURS = {'caseTop': '#2f6fd0', 'caseBottom': '#c2185b', 'backCover': '#e8e8ea', 'ejector': '#e8735a', 'earringHoop': '#f2f2f2',
            'alignBase': '#3a3f47', 'alignTop': '#f08a24', 'cell': '#b9bcc2', 'magnet5': '#9fa3a8',
            'magnet2': '#9fa3a8', 'earwire': '#d9b25f', 'lever': '#d9b25f', 'rivet': '#d9b25f'}
 
@@ -89,12 +89,13 @@ def design():
     place('cell', 'earring-hoop', CELL_AT, CELL_TURN)
     leverback('earring-hoop', [0, 'eyeY+2*lugHole/sqrt(3)-paddleT/2/sqrt(3)+ringID/2-0.05 mm', '(bottom+tabZ)/2'], HANG)
 
-    # 2. The earring with the printed cover over the LEDs instead.
+    # 2. The earring in the back cover instead: front open, battery holder closed in.
     group('earring-cover', (60, 0, 0))
     place('board', 'earring-cover', [0, 0, BOARD])
-    place('cover', 'earring-cover')
+    place('backCover', 'earring-cover')
+    place('ejector', 'earring-cover')
     place('cell', 'earring-cover', CELL_AT, CELL_TURN)
-    leverback('earring-cover', [0, 'eyeY+sqrt(eyeD*eyeD-paddleT*paddleT)/2+ringID/2-0.05 mm', 'crown+wall/2'], HANG)
+    leverback('earring-cover', [0, 'eyeY+sqrt(loopR*loopR-paddleT*paddleT/4)+sqrt(ringID*ringID/4-(loopT/2-0.4 mm)*(loopT/2-0.4 mm))-0.02 mm', 'cupRim-loopT/2'], HANG)
 
     # 3. The storage case with its magnets and a pair of earrings, placed as in Onshape's earringFDMcase.
     group('storage-case', (0, 90, 0))
@@ -154,7 +155,7 @@ def export_scene():
 def check():
     """List every overlap between a mechanical part and anything else, in interference.csv."""
     saved = str(ROOT / 'halo-90-assembly.sc')
-    ours = ('CR2032', 'Magnet', 'Alignment base', 'Cover', 'Hoop', 'Case', 'Pressure plate', 'Pivot rivet', 'Round wire', 'Folded spine')
+    ours = ('CR2032', 'Magnet', 'Alignment base', 'Back cover', 'Ejector', 'Hoop', 'Case', 'Pressure plate', 'Pivot rivet', 'Round wire', 'Folded spine')
     names = [b['name'] for b in json.loads(subprocess.check_output([build.CLI, 'eval', saved]))['bodies']]
     parts = [n for n in names if n.startswith(ours)]
     others = [n for n in names if n not in parts]

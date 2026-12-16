@@ -93,8 +93,9 @@ MATERIALS = dict(
     hoop=printed('PLA white', (.78, .77, .74)),
     tool_base=printed('PLA charcoal', (.035, .038, .045)),
     tool_top=printed('PLA orange', (.85, .20, .02)),
-    cover=principled('Frosted resin', (.93, .93, .92), .38, Transmission_Weight=.75, IOR=1.5,
-                     Subsurface_Weight=.2, Subsurface_Scale=.1),
+    cover=printed('PETG white', (.80, .79, .77)),
+    ejector=printed('PETG coral', (.72, .10, .06)),
+    resin=principled('Clear resin', (.90, .94, .97), .15, Transmission_Weight=.9, IOR=1.5),
     wire=principled('Gold plate', GOLD, .16, 1.),
     cell=principled('Cell, stainless', STEEL, .27, 1.),
     holder=principled('Holder, tinned steel', NICKEL, .22, 1.),
@@ -110,7 +111,7 @@ MATERIALS = dict(
     mark=principled('Chip marking', (.6, .6, .6), .6),
     ceramic=principled('Capacitor ceramic', (.36, .22, .12), .5),
 )
-PART_MATERIAL = dict(caseTop='case_lid', caseBottom='case_tray', earringHoop='hoop', cover='cover', alignBase='tool_base',
+PART_MATERIAL = dict(caseTop='case_lid', caseBottom='case_tray', earringHoop='hoop', backCover='cover', ejector='ejector', alignBase='tool_base',
                      alignTop='tool_top', cell='cell', magnet5='magnet', magnet2='magnet', earwire='wire', lever='wire', rivet='wire')
 
 # ---------------------------------------------------------------- meshes
@@ -150,10 +151,15 @@ def round_rim(mesh, radius):
 def colour_of(material):
     return material.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:]
 
-def board_collection():
+def comet(x, y):
+    """Light level for an LED: brightest at the lowest one, with a tail trailing round the ring."""
+    behind = (math.atan2(y, x) + math.pi / 2 - .12) % (2 * math.pi)
+    return math.exp(-behind / .95) + .004
+
+def board_collection(name='KiCad board', path=DATA / 'board.glb'):
     """The KiCad board, with its mask draped over the copper instead of floating above it."""
-    board = bpy.data.collections.new('KiCad board')
-    objects = import_glb(DATA / 'board.glb')
+    board = bpy.data.collections.new(name)
+    objects = import_glb(path)
     bpy.context.view_layer.update()
     world = {o: Matrix.Scale(100, 4) @ o.matrix_world for o in objects}
     owner = {}
@@ -216,6 +222,7 @@ def board_collection():
                 if ref.startswith('D'):
                     key = 'led_lens' if top[i] == max(top) else 'die' if r > .6 and g < .1 else 'led_body' if r > .5 else 'mark'
                 elif ref.startswith('BT'): key = 'holder'
+                elif ref == 'Q1': key = 'resin' if b > .6 else 'finish' if r - b > .5 else 'led_body' if r > .5 else 'epoxy'
                 elif o.name.startswith('housing'): key = 'lid'
                 elif 'port_' in o.name: key = 'finish' if 'ring' in o.name else 'epoxy'
                 elif max(r, g, b) < .12: key = 'epoxy'
@@ -228,21 +235,54 @@ def board_collection():
         n = bpy.data.objects.new(f'{ref} {o.name.split(".")[0]}', cache[o.data])
         n.matrix_world = world[o]
         if ref.startswith('D'):
-            # A comet: brightest at the lowest LED, with its tail trailing round the ring.
-            p = world[o].translation
-            behind = (math.atan2(p.y, p.x) + math.pi / 2 - .12) % (2 * math.pi)
-            n['level'] = math.exp(-behind / .95) + .004
+            n['level'] = comet(*world[o].translation[:2])
         board.objects.link(n)
     for o in objects: bpy.data.objects.remove(o)
     return board
 
+def concept_board(option):
+    """A board from pcb/led-study.py. It has no tracks to its LEDs. The LEDs are the 0402 model scaled to the 0201 body."""
+    board = board_collection(f'Concept board, {option} LEDs', DATA / f'led-study/board-{option}.glb')
+    model = [o for o in BOARD.objects if o.name.split()[0] == 'D1']
+    home = Matrix.Translation((0, -1.1, 0)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z')      # where D1 sits and which way it points
+    for x, y, a in json.loads((DATA / f'led-study/leds-{option}.json').read_text()):
+        to = Matrix.Translation((x * CM, y * CM, 0)) @ Matrix.Rotation(math.radians(a), 4, 'Z')
+        top = Matrix.Translation((0, 0, .0845))
+        size = top @ Matrix.Diagonal((.65, .70, .65, 1)) @ top.inverted()
+        for o in model:
+            n = bpy.data.objects.new(f'{option} {o.name}', o.data)
+            n.matrix_world = to @ size @ home.inverted() @ o.matrix_world
+            n['level'] = comet(x, y)
+            board.objects.link(n)
+    return board
+
+def pressed(mesh, travel):
+    """The ejector with its button pushed up by `travel` mm: the arm bends evenly from the clip to the head."""
+    bent = mesh.copy()
+    bent.name = f'{mesh.name} pressed'
+    line = [(11.4, -2.6), (11.37, -4.28), (10.73, -6.15), (9.52, -8.18), (7.69, -9.73), (5.6, -10.87)]
+    path = [Vector(a).lerp(Vector(b), i / 12) for a, b in zip(line, line[1:]) for i in range(12)]
+    step = travel / sum(c.x for c in path)
+    for v in bent.vertices:
+        p = Vector((v.co.x, v.co.y)) / CM
+        near = min(range(len(path)), key=lambda i: (path[i] - p).length)
+        if p.y > path[0].y: continue
+        if p.x < line[-1][0]: near = len(path)
+        for c in reversed(path[:near]):
+            d, turn = p - c, Matrix.Rotation(-step, 2)
+            p = c + turn @ d
+        v.co.x, v.co.y = p.x * CM, p.y * CM
+    return bent
+
 MESHES = {name: part_mesh(name) for name in PART_MATERIAL}
+MESHES['ejector pressed'] = pressed(MESHES['ejector'], 3)
 BOARD = board_collection()
 
 # ---------------------------------------------------------------- scenes
 
-def add(scene, assembly, root=Matrix(), move={}, turn={}, skip=()):
-    """Put an assembly in a scene. `move` shifts parts in the assembly's own axes, in mm, for exploded views."""
+def add(scene, assembly, root=Matrix(), move={}, turn={}, skip=(), swap={}, board=None):
+    """Put an assembly in a scene. `move` shifts parts in the assembly's own axes, in mm, for exploded views.
+    `swap` shows another mesh for a part, and `board` another board."""
     seen, made = {}, []
     for p in PLACEMENTS:
         if p['assembly'] != assembly: continue
@@ -255,10 +295,10 @@ def add(scene, assembly, root=Matrix(), move={}, turn={}, skip=()):
         m.translation *= CM
         if name == 'board':
             o = bpy.data.objects.new(f'{assembly} board', None)
-            o.instance_type, o.instance_collection = 'COLLECTION', BOARD
+            o.instance_type, o.instance_collection = 'COLLECTION', board or BOARD
             o.empty_display_size = .2
         else:
-            o = bpy.data.objects.new(f'{assembly} {name}', MESHES[name])
+            o = bpy.data.objects.new(f'{assembly} {name}', MESHES[swap.get(name, name)])
         o.matrix_world = root @ m
         scene.collection.objects.link(o)
         made.append(o)
@@ -374,18 +414,54 @@ def earring_pair():
     softboxes(s, (0, 0, .6))
 
 def earring_cover():
-    s = shot('earring-cover', (-5.5, -15, 3.2), (0, 0, .85), 90, (1500, 1900), 11, glow=14)
-    add(s, 'earring-cover', spin(0))
-    backdrop(s, -14, (.10, .11, .13), 14)
-    softboxes(s, (0, 0, .7), .28)
+    s = shot('earring-cover', (0, -20, 1.2), (0, 0, .85), 96, (2000, 1500), 11, glow=2)
+    add(s, 'earring-cover', spin(-20, (-1.75, 0, 0)))
+    add(s, 'earring-cover', spin(205, (1.75, 0, 0)))
+    backdrop(s, -14, (.30, .33, .37), 12)
+    softboxes(s, (0, 0, .6), .8)
+
+def tipped(degrees):
+    """The cell tipped about its lower edge, as it passes under the front ring."""
+    return Matrix.Translation((0, -10.55, 0)) @ Matrix.Rotation(math.radians(-degrees), 4, 'X') @ Matrix.Translation((0, 10.55, 0))
+
+def cover_battery():
+    """Seen from the back: the button pressed, then the cell sliding out."""
+    s = shot('cover-battery', (-3.5, -19, 6.5), (0, 0, .35), 92, (2000, 1500), 14)
+    wire = ('earwire', 'lever', 'rivet')
+    add(s, 'earring-cover', spin(180, (-1.75, 0, 0)), move=dict(cell=(0, 3, 0)), turn=dict(cell=tipped(.5)), skip=wire, swap=dict(ejector='ejector pressed'))
+    add(s, 'earring-cover', spin(180, (1.75, 0, 0)), move=dict(cell=(0, 12, -.15)), turn=dict(cell=tipped(5)), skip=wire)
+    backdrop(s, -14, (.30, .33, .37), 12)
+    softboxes(s, (0, 0, .6), .8)
 
 def cover_inside():
-    s = shot('cover-inside', (-2.5, -9.5, 13.5), (0, -.12, .2), 145, (2000, 1500))
-    # Face down with the eye towards the camera, which shows the walls of the microphone notch.
-    add(s, 'earring-cover', Matrix.Translation((0, 0, .38)) @ Matrix.Rotation(math.pi, 4, 'X'), skip=('board', 'cell', 'earwire', 'lever', 'rivet'))
+    """The two printed parts from behind, with the ejector drawn back out of its slot."""
+    s = shot('cover-inside', (-5.5, -11.5, 12.5), (0, .1, .45), 110, (2000, 1500))
+    over = Matrix.Translation((0, 0, .14)) @ Matrix.Rotation(math.radians(15), 4, 'Z') @ Matrix.Rotation(math.pi, 4, 'Y')
+    add(s, 'earring-cover', over, move=dict(ejector=(0, 0, -7)), skip=('board', 'cell', 'earwire', 'lever', 'rivet'))
     backdrop(s, 0, (.10, .11, .13), vertical=False)
     softboxes(s, (0, 0, .2), .45)
-    area(s, 'Raking strip', (-9, 3, 3), (0, 0, .2), (1, 5), 900)
+
+def leds_concept():
+    """156 LEDs in two rings, in the back cover. A concept from pcb/led-study.py."""
+    s = shot('leds-0201-concept', (-3.4, -15.5, 1.5), (0, 0, .85), 92, (1500, 1900), 8, glow=9)
+    add(s, 'earring-cover', spin(0), board=concept('156'))
+    rod(s, 3.0)
+    backdrop(s, -14, (.045, .05, .06), 16)
+    softboxes(s, (0, 0, .7), .3)
+
+def leds_compare():
+    """Today's 90 LEDs beside 132 and 156 of the 0201 size."""
+    s = shot('leds-0201-compare', (0, -3.4, 22.5), (0, 0, 0), 96, (2400, 1000), glow=3)
+    for x, board in [(-2.75, None), (0, concept('132')), (2.75, concept('156'))]:
+        add(s, 'earring-hoop', Matrix.Translation((x, 0, 0)), skip=('earringHoop', 'cell', 'earwire', 'lever', 'rivet'), board=board)
+    backdrop(s, -.46, (.30, .31, .33), vertical=False)
+    softboxes(s, (0, 0, 0), .4)
+
+CONCEPTS = {}
+
+def concept(option):
+    if option not in CONCEPTS: CONCEPTS[option] = concept_board(option)
+    return CONCEPTS[option]
 
 def exploded():
     s = shot('earring-exploded', (-12.5, -13.5, 6.0), (0, -.1, 1.12), 78, (2000, 1500))
@@ -417,7 +493,8 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-inside': cover_inside,
+SHOTS = {'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+         'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'earring-exploded': exploded, 'case-open': case_open, 'alignment-tool': tool,
          'board-front': lambda: board_shot('board-front', False), 'board-back': lambda: board_shot('board-back', True)}
 
@@ -442,6 +519,8 @@ if '--build-only' not in ARGS:
     out = DATA / 'draft' if DRAFT else HERE / 'images'
     for name in [a for a in ARGS if not a.startswith('-')] or SHOTS:
         s = bpy.data.scenes[name]
-        s.render.filepath = str(out / f'{name}.jpg')
+        # The LED study's pictures sit beside its drawings.
+        folder = HERE.parent.parent / 'docs/concepts' if name.startswith('leds') and not DRAFT else out
+        s.render.filepath = str(folder / f'{name}.jpg')
         bpy.ops.render.render(write_still=True, scene=name)
         print('rendered', name, flush=True)

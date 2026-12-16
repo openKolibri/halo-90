@@ -8,7 +8,7 @@ flowchart LR
   B[build.py: parts and parameters] --> A
   A --> R[render.py: images]
   A --> C[overlap check]
-  K --> E[export.sh: BOM, layers, gerbers]
+  K --> E[export.sh: BOM, layers, JLCPCB files]
 ```
 
 ## The board
@@ -34,9 +34,10 @@ The CAD does not read these from KiCad, so also change them in [build.py](../cas
 | If you change | Also change |
 | --- | --- |
 | Board diameter or thickness | `boardD`, `boardT` |
-| Microphone position | `micX`, `micY`, `micL`, `micW` in `cover()` |
 | Hall sensor position | The small magnet's pocket in the case |
-| A tall part under the cover | Check the gap. The closest now are the microphone (0.27 mm), a capacitor (0.28 mm) and a resistor (0.34 mm). |
+| A part near the board edge | The back cover's lips reach 0.25 mm over the edge at 90°, 210° and 330°. The nearest LEDs are 0.25 mm away. |
+
+If you change a part or its footprint, run `python3 pcb/jlc.py`. It compares every part with JLCPCB's footprint and says which do not match. JLCPCB's pad positions are in [jlc-footprints.json](../pcb/jlc-footprints.json); for a new part, read them from "PCB Footprint or Symbol" on its JLCPCB page.
 
 ## The case, hoop, cover and tools
 
@@ -50,13 +51,22 @@ Parameters, their working ranges and the comparison with the original CAD are in
 
 | Symptom | Parameter |
 | --- | --- |
-| Board too tight or loose in the hoop or cover | `fit` (0.1 mm) |
+| Board too tight or loose in the hoop or back cover | `fit` (0.1 mm) |
+| Board snaps too hard into the back cover, or falls out | `cupIn` (0.35 mm): how far the three lips reach in |
+| Cell rattles or jams at the bottom of the back cover | `cellRoom` (10.15 mm): radius of the cradle, in the frame and on the ejector |
+| Frame too tight or loose round the battery holder | `cupGap` (0.2 mm) |
+| Earwire loop too weak, or the leverback does not go round it | `loopT` (1.5 mm) |
+| Ejector too stiff, or its arm cracks | The arm's curves in `ejector()`: it is 0.8 to 0.9 mm thick |
 | Magnets too tight or loose | `largeD`, `smallD` |
 | Different nozzle or layer height | `nozzle`, `layer` |
 
+## The LED layout
+
+[led-study.py](../pcb/led-study.py) tries other LED sizes and counts on the real board and draws them. See the [0201 study](concepts/leds-0201.md). The concept renders need its output, so run it before `render.py`, and again after a board change.
+
 ## The renders
 
-`render.py --draft` gives a quick look in about a minute, and a full run takes about 15. You can name single shots. The cameras do not move between runs, so GitHub's image comparison shows exactly what a commit changed. See the [render README](../case/render/README.md).
+`render.py --draft` gives a quick look in about a minute, and a full run takes about 20. You can name single shots. The cameras do not move between runs, so GitHub's image comparison shows exactly what a commit changed. See the [render README](../case/render/README.md).
 
 ## The firmware
 
@@ -85,6 +95,6 @@ Motion can be tuned without rebuilding, over the serial pins of J1 at 9600 baud.
 ## Before committing
 
 - KiCad's checks show nothing new, and `assembly.py --check` lists no new overlap in [interference.csv](../case/solidcraft/interference.csv).
-- `python3 ranges.py` and `verify.py` still pass, if you changed a part. An intended difference from the reference needs the same cut in `verify.py`, as the microphone notch has.
+- `python3 ranges.py` and `verify.py` still pass, if you changed a part. An intended difference from the reference needs the same cut in `verify.py`, as the test cover's microphone notch has.
 - New images and `pcb/bom.csv` are committed with the change that caused them.
-- A design decision is added to the table in the [readme](../readme.md#design-decisions), and solved problems are removed from [manufacturing.md](manufacturing.md#fix-before-ordering).
+- A design decision is added to the table in the [readme](../readme.md#design-decisions), ideas that are not decided yet go in [concepts](concepts/README.md), and solved problems are removed from [manufacturing.md](manufacturing.md#before-ordering).

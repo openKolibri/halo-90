@@ -1,5 +1,5 @@
 """Generate editable HALO-90 SolidCraft designs. Run with Python 3 and SolidCraft CLI."""
-import json, os, sys, shutil, subprocess, re, math, tempfile
+import json, os, sys, shutil, struct, subprocess, re, math, tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 CLI=shutil.which("solidcraft-cli") or "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli"
@@ -212,6 +212,106 @@ def earringHoop():
     poly('Lug slope',[['shoulder-0.8 mm','rim'],['shoulder-0.117157288 mm','rim-0.282842712 mm'],['shoulder+0.117157288 mm','tabZ+0.282842712 mm'],['shoulder+0.8 mm','tabZ'],['eyeY+3 mm','tabZ'],['eyeY+3 mm','rim+1 mm'],['shoulder-0.8 mm','rim+1 mm']],'-5 mm','10 mm',plane='YZ')
     poly('Eye aperture',hexeye('lugHole'),'bottom-1 mm','rim-bottom+2 mm')
     box('Flex slit','-splitGap','innerR-1 mm','bottom-1 mm','2*splitGap','eyeY-innerR+1 mm','rim-bottom+2 mm')
+def cover_parameters():
+    params(cellD=20,cupRim='boardT+3*layer',cupLip='boardT+layer',cupIn=.35,cupSeat='fit',cupBack='-4.45 mm',
+        cupGap='2*fit',holdX=10.75,holdTop=4.95,holdCut=15.2,tailT='fit+0.9 mm',cellRoom='cellD/2+0.15 mm',
+        cellY='-0.55 mm',loopR='0.7 mm',loopT='1.5 mm',tailFront='-4.5*layer')
+def outline(name,z,radius):
+    """A closed smooth curve round the axis: radius(degrees) in mm on the nominal 24 mm board, scaled with it."""
+    sketch(name,z)
+    pts=[]
+    for i in range(49):
+        a=270+i*7.5
+        r=radius(a%360)/13.3
+        pts.append([f'{r*math.cos(math.radians(a)):.6f}*hoopR',f'{r*math.sin(math.radians(a)):.6f}*hoopR'])
+    pts[-1]=pts[0]
+    cmd('sketch.spline.fit_point',points=pts)
+    finish()
+def turned(name,pts,centre=0,angle=360,x=0,y=0,op='cut'):
+    """Turn a section (radius, z) about a vertical axis, centred on a direction in degrees."""
+    a=math.radians(centre)
+    sketch(name+' section',0,dict(origin=[x,y,0],x_dir=[round(math.cos(a),9),round(math.sin(a),9),0],y_dir=[0,0,1]))
+    line(pts,True)
+    finish()
+    primitive('revolve',name,op,axis='y',**({'angle':'360 deg'} if angle==360 else {'angle':f'{angle} deg','direction':'symmetric'}))
+def mm(pts):return [[f'{x} mm',f'{y} mm'] for x,y in pts]
+def curve(points):
+    cmd('sketch.spline.fit_point',points=[[f'{x} mm' if isinstance(x,(int,float)) else x,f'{y} mm' if isinstance(y,(int,float)) else y] for x,y in points])
+def backCover():
+    """Frame around the board and battery holder. The front and back are open. The battery slides in from the
+    top, and the separate ejector under it pushes it out again. Printed front rim down, with no supports."""
+    cover_parameters()
+    # The outside narrows from the round rim to the shape of the battery holder. It swells over the holder's
+    # corners, and at the right (as seen from the front), where the ejector clips in.
+    bump=lambda a,c,w:math.exp(-(((a-c+180)%360-180)/w)**2)
+    back=lambda a:12.0+.75*(bump(a,24,15)+bump(a,156,15))+.6*(bump(a,203,13)+bump(a,337,13))+.8*bump(a,3,15)
+    mix=lambda k:lambda a:13.3+(back(a)-13.3)*k
+    levels=[('cupRim',lambda a:13.0),('cupRim-0.3 mm',lambda a:13.3),('-2*layer',lambda a:13.3),('-2.4 mm',mix(.45)),('cupBack+0.35 mm',back),('cupBack',lambda a:back(a)-.35)]
+    names=[]
+    for i,(z,f) in enumerate(levels):
+        outline(f'Outline {i}',z,f); names.append(f'Outline {i}')
+    primitive('loft','Frame','new',sections=[dict(sketch=n) for n in names[:2]],body_name='Back cover')
+    primitive('loft','Rim','join',sections=[dict(sketch=n) for n in names[1:3]])
+    primitive('loft','Hug','join',sections=[dict(sketch=n) for n in names[2:5]])
+    primitive('loft','Back bevel','join',sections=[dict(sketch=n) for n in names[4:]])
+    # The loop for the earwire: a thick ring on a neck that spreads into the rim.
+    waist=[]
+    for i,(y,w,z) in enumerate([('seatR+0.15 mm',4.9,'3*layer'),('hoopR+0.3 mm',3.0,'2.5*layer'),('eyeY-0.7 mm',2.05,'0.5*layer')]):
+        sketch(f'Neck {i}',y,'XZ')         # on XZ, sketch y points to -z
+        f,b,c='-cupRim',z,'2*layer'
+        line([[f'{-w} mm',f],[f'{w} mm',f],[f'{w} mm',f'{b}-{c}'],[f'{w} mm-{c}',b],[f'-({w} mm-{c})',b],[f'{-w} mm',f'{b}-{c}']],True)
+        finish(); waist.append(dict(sketch=f'Neck {i}'))
+    primitive('loft','Neck','join',sections=waist)
+    params(loopR2='loopR+loopT',loopB='cupRim-loopT')
+    turned('Loop',[['loopR-0.2 mm','loopB'],['loopR2-0.4 mm','loopB'],['loopR2','loopB+0.4 mm'],['loopR2','cupRim-0.4 mm'],['loopR2-0.4 mm','cupRim'],['loopR-0.2 mm','cupRim']],y='eyeY',op='join')
+    turned('Loop bore',[[0,'-2 mm'],['loopR+0.4 mm+loopB+2 mm','-2 mm'],['loopR+0.4 mm','loopB'],['loopR','loopB+0.4 mm'],['loopR','cupRim-0.4 mm'],['loopR+0.4 mm','cupRim'],['loopR+0.4 mm','cupRim+1 mm'],[0,'cupRim+1 mm']],y='eyeY')
+    # The board sits on a 45 degree cone and snaps under three short lips. The cone runs on to the battery.
+    turned('Board seat',[[0,'cupSeat-1.45 mm'],['seatR-1.45 mm','cupSeat-1.45 mm'],['seatR','cupSeat'],['seatR','cupLip'],['seatR-cupIn','cupLip'],
+        ['seatR-cupIn','cupRim-0.3 mm'],['seatR-cupIn+0.3 mm','cupRim'],['seatR-cupIn+0.3 mm','cupRim+1 mm'],[0,'cupRim+1 mm']])
+    for a in (30,150,270):
+        turned(f'Open front {a}',[[8,'cupLip-0.1 mm'],['seatR','cupLip-0.1 mm'],['seatR','cupRim+1 mm'],[8,'cupRim+1 mm']],a,96)
+    # Behind the board the inside follows the holder's walls, guides the cell above them and cradles it below.
+    params(roomX='holdX+cupGap',guide='cellD/2+cupGap',slant='holdCut+cupGap*sqrt(2)',lowX='7.05 mm',lowY='-sqrt(cellRoom*cellRoom-lowX*lowX)+cellY')
+    loop('Holder room',[['guide',15],['guide','holdTop+2*cupGap'],['roomX','holdTop+2*cupGap'],['roomX','roomX-slant'],['slant+lowY','lowY'],['lowX','lowY'],
+        ([0,'cellY-cellRoom'],['-lowX','lowY']),['-(slant+lowY)','lowY'],['-roomX','roomX-slant'],['-roomX','holdTop+2*cupGap'],['-guide','holdTop+2*cupGap'],['-guide',15]],'cupBack-1 mm','-cupBack+1 mm-3*layer')
+    # Room for the holder's solder tabs, sloped so that it prints.
+    poly('Tab relief',[['-seatR+0.05 mm','-cupSeat'],['seatR-0.05 mm','-cupSeat'],['seatR-0.05 mm','4.5*layer'],['roomX-0.1 mm','4.5*layer+1.2 mm'],['-roomX+0.1 mm','4.5*layer+1.2 mm'],['-seatR+0.05 mm','4.5*layer']],'-3.1 mm','6.2 mm',plane='XZ')
+    # At the top the ledge behind the board is low and slopes both ways, so that the cell slides under it.
+    turned('Cell ramp',[[8,'cupSeat-2*layer'],['seatR-2*layer','cupSeat-2*layer'],['seatR','cupSeat-4*layer'],['seatR','cupBack'],[8,'cupBack']],90,118)
+    # The sides sweep up into the rim.
+    sketch('Shoulders profile','-20 mm','YZ')
+    curve([(11.2,'-3*layer'),(9.2,-1.25),(7.75,-2.7),(6.9,'cupBack-0.1 mm')])
+    line([['6.9 mm','cupBack-0.1 mm'],['6.9 mm','cupBack-1 mm'],['20 mm','cupBack-1 mm'],['20 mm','-3*layer'],['11.2 mm','-3*layer']])
+    extrude('Shoulders','40 mm','cut')
+    # Nothing behind the rim where the ejector moves.
+    sketch('Right hem profile','5 mm','YZ')
+    curve([(-6.5,'-3*layer'),(-4.6,-1.3),(-3.3,-2.7),(-2.6,'cupBack-0.1 mm')])
+    line([['-2.6 mm','cupBack-0.1 mm'],['-2.6 mm','cupBack-1 mm'],['-20 mm','cupBack-1 mm'],['-20 mm','-3*layer'],['-6.5 mm','-3*layer']])
+    extrude('Right hem','20 mm','cut')
+    sketch('Left hem profile','-20 mm','XZ')
+    curve([(-4.6,'3*layer'),(-5.0,1.4),(-5.7,2.8),(-6.7,'-cupBack+0.1 mm')])
+    line([['-6.7 mm','-cupBack+0.1 mm'],['-6.7 mm','-cupBack+1 mm'],['8 mm','-cupBack+1 mm'],['8 mm','3*layer'],['-4.6 mm','3*layer']])
+    extrude('Left hem','11.2 mm','cut')
+    # Socket for the ejector: a slot beside the holder, and a window that its button clicks into.
+    box('Ejector slot','roomX-0.1 mm','-20 mm','cupBack-1 mm','tailT+0.1 mm','24.3 mm','-cupBack+1 mm-1.5 mm')
+    box('Ejector window','roomX',0.1,-3.95,5,2.8,2)
+def ejector():
+    """Springy tail that clips into the back cover, curls under the battery and pushes it up. Printed flat."""
+    cover_parameters()
+    params(tailX='holdX+cupGap',tailZ='-3.9 mm',tailH='tailFront-tailZ',      # stays in front of the holder's floor
+        cradleL='cellY-sqrt(cellRoom*cellRoom-3.4 mm*3.4 mm)',cradleR='cellY-sqrt(cellRoom*cellRoom-3.9 mm*3.9 mm)')
+    t='tailX+tailT-0.1 mm'
+    sketch('Tail profile','tailZ')
+    line([['tailX',-2.5],['tailX',4.1],[t,4.1],[t,-2.5]])
+    curve([(t,-2.5),(11.8,-4.35),(11.12,-6.35),(9.85,-8.47),(7.93,-10.12),(5.9,-11.4),(3.9,-13.3),(1.8,-14.8),(0,-15.2),(-1.6,-14.6),(-2.9,-13.0),(-3.5,-11.3),(-3.4,'cradleL')])
+    cmd('sketch.arc.three_point',start=['-3.4 mm','cradleL'],through=['0 mm','cellY-cellRoom'],end=['3.9 mm','cradleR'])
+    curve([(3.9,'cradleR'),(5.4,-10.35),(7.45,-9.35),(9.2,-7.9),(10.35,-5.95),(10.95,-4.2),('tailX',-2.5)])
+    extrude('Ejector','tailH','new')
+    edge('Soft edges','0.4 mm',[[0,-15.24,-.9],[0,-15.24,-3.9]])
+    # Lower beside the holder's solder tabs.
+    poly('Root step',mm([[4.5,-1.6],[-6.4,-1.6],[-7.5,-.5],[4.5,-.5]]),0,'20 mm',plane='YZ')
+    # The button that clicks into the cover's window, with 45 degree sides.
+    poly('Button',mm([[11,-3.9],[11.8,-3.9],[12.35,-3.35],[12.35,-2.75],[11.8,-2.2],[11,-2.2]]),0,'-2.4 mm','join',plane=dict(origin=[0,0.3,0],x_dir=[1,0,0],y_dir=[0,0,1]))
 def cover():
     params(cavity=1.8,supportOD='boardD-4 mm',supportID='boardD-10 mm',insideRound=1,outsideRound=.5,
         crown='boardT+cavity',capZ='crown+wall',eyeRadius='eyeD/2+wall',neck=5.503157247406599,
@@ -464,7 +564,7 @@ def cell():
                 else:cmd('sketch.arc.three_point',start=start,through=pt(seq[0]),end=end)
                 start=end
         extrude(f'Stamp {i+1}','stamp','join',direction='negative')
-MODELS={'cell':cell,'magnetJig':magnetJig,'earwire':earwire,'rivet':rivet,'lever':lever,'alignBase':alignBase,'cover':cover,'earringHoop':earringHoop,'caseTop':caseTop,'caseBottom':caseBottom,'arrow':arrow,'magnet5':lambda:mag(True),'magnet2':lambda:mag(False),'alignTop':alignTop}
+MODELS={'cell':cell,'magnetJig':magnetJig,'earwire':earwire,'rivet':rivet,'lever':lever,'alignBase':alignBase,'cover':cover,'backCover':backCover,'ejector':ejector,'earringHoop':earringHoop,'caseTop':caseTop,'caseBottom':caseBottom,'arrow':arrow,'magnet5':lambda:mag(True),'magnet2':lambda:mag(False),'alignTop':alignTop}
 def commands(fn):
     global C
     C=[];P.clear();shared();fn()
@@ -474,6 +574,21 @@ def commands(fn):
     for k,v in reversed(list(P.items())):
         if k in used:used.update(re.findall(r'\b[A-Za-z_]\w*',str(v)))
     return [dict(command='parameters.add',params=dict(name=k,expression=v if isinstance(v,str) else f'{v} mm')) for k,v in P.items() if k in used]+C
+# Title, and whether the part is turned over to print: the cover stands on its front rim, the ejector on its back.
+PRINTS=dict(backCover=('back cover, front rim down',True),ejector=('battery ejector, back down',False))
+def lay_flat(stl,title,turn):
+    """Set a binary STL down on z=0, the way it prints, after half a turn about X if asked."""
+    count=struct.unpack_from('<I',stl,80)[0]
+    if len(stl)!=84+50*count: raise SystemExit('SolidCraft did not write a binary STL')
+    faces=[struct.unpack_from('<12fH',stl,84+50*i) for i in range(count)]
+    sign=-1 if turn else 1
+    low=min(sign*f[k] for f in faces for k in (5,8,11))
+    out=[]
+    for f in faces:
+        v=[sign*c if k%3 else c for k,c in enumerate(f[:12])]
+        for k in (5,8,11): v[k]-=low
+        out.append(struct.pack('<12fH',*v,f[12]))
+    return f'HALO-90 {title}, mm'.encode().ljust(80)+stl[80:84]+b''.join(out)
 def build(name):
     steps=commands(MODELS[name])
     if os.getenv('STOP'):steps=steps[:int(os.environ['STOP'])]
@@ -494,6 +609,13 @@ def build(name):
         for folder,ext in [('models','.sc'),('step','.step')]:
             (ROOT/folder).mkdir(exist_ok=True)
             shutil.copyfile(str(base)+ext,ROOT/folder/(name+ext))
+        if name in PRINTS:
+            # A mesh lying the way it prints.
+            mesh=Path(tmp)/'mesh.json'
+            mesh.write_text(json.dumps({'commands':[dict(command='file.export',params=dict(path=str(base)+'.stl',quality='fine'))]}))
+            subprocess.run([CLI,'run',str(mesh),'--in',str(base)+'.sc','--quiet'],check=True,capture_output=True)
+            (ROOT/'print').mkdir(exist_ok=True)
+            (ROOT/f'print/{name}.stl').write_bytes(lay_flat(Path(str(base)+'.stl').read_bytes(),*PRINTS[name]))
         return True
 if __name__=='__main__':
     ok=[build(n) for n in sys.argv[1:] or MODELS]

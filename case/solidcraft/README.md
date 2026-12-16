@@ -9,7 +9,8 @@ The case, tools and earring parts as parametric SolidCraft designs, with the KiC
 | File | What it is |
 | --- | --- |
 | [halo-90-assembly.sc](halo-90-assembly.sc) | All the parts and the board, in four assemblies with one parameter table. Open this one first. |
-| [models](models/), [step](step/) | The 14 parts on their own, as SolidCraft designs and STEP files |
+| [models](models/), [step](step/) | The 16 parts on their own, as SolidCraft designs and STEP files |
+| [print](print/) | Back cover and ejector as STL, lying the way they print |
 | [build.py](build.py) | Generates the parts |
 | [assembly.py](assembly.py) | Exports the board from KiCad, builds the assembly, writes meshes for Blender |
 | [verify.py](verify.py), [verification.csv](verification.csv) | Compares each part with its reference STEP |
@@ -25,7 +26,7 @@ Edit the Python scripts, not the `.sc` files, if a change should last: the scrip
 
 ```bash
 cd case/solidcraft
-python3 build.py              # all parts, or name some: build.py cover caseTop
+python3 build.py              # all parts, or name some: build.py backCover caseTop
 python3 assembly.py           # after any change to a part or to the board
 python3 assembly.py --check   # overlaps, about 2 minutes
 python3 ranges.py             # about 5 minutes
@@ -39,14 +40,15 @@ After a board change only `assembly.py` is needed. It exports tracks, pads, zone
 | Part | Reference |
 | --- | --- |
 | `caseTop`, `caseBottom` | Storage case lid and tray |
-| `cover` | Translucent cover over the LEDs |
+| `backCover`, `ejector` | Slim frame around the board and battery holder, and the springy button that pushes the cell out. New in 1v0, so they have no reference. |
+| `cover` | Full cover over the LEDs. Only a test; not in the assembly. |
 | `earringHoop` | Open hoop that snaps around the board. The narrow slit up its neck lets it flex. |
 | `alignBase`, `alignTop` | Jig that holds hoop, board and battery holder for soldering |
 | `magnetJig` | Jig for gluing the case magnets, from [magnetJig.STEP](../magnetJig.STEP) |
 | `earwire`, `lever`, `rivet` | Leverback earwire |
 | `cell`, `magnet5`, `magnet2`, `arrow` | CR2032 cell, 5 × 3 mm and 2 × 1 mm magnets, direction arrow |
 
-The assembly has four groups: `earring-hoop`, `earring-cover`, `storage-case` and `alignment-tool`. The hoop and the cover are alternatives; an earring wears one of them. `magnetJig` and `arrow` are not placed.
+The assembly has four groups: `earring-hoop`, `earring-cover`, `storage-case` and `alignment-tool`. The hoop and the back cover are alternatives; an earring wears one of them. `magnetJig`, `arrow` and the test `cover` are not placed.
 
 ## Shared parameters
 
@@ -56,19 +58,21 @@ Every part that uses one of these gets it under the same name, so one change in 
 | --- | --- | --- |
 | `boardD`, `boardT` | 24, 0.8 mm | Board diameter and thickness |
 | `fit` | 0.1 mm | Clearance around the board and between case halves |
-| `wall` | 1.2 mm | Cover wall |
+| `wall` | 1.2 mm | Wall of the test cover |
 | `nozzle`, `layer` | 0.4, 0.2 mm | Printer settings that size thin features |
 | `eyeY`, `eyeD` | `boardD/2 + 4`, 1.2 mm | Position and size of the hole for the earwire |
-| `seatR`, `hoopR`, `coverR` | from the above | Board seat, outside of the hoop, outside of the cover |
+| `seatR`, `hoopR`, `coverR` | from the above | Board seat, outside of the hoop, outside of the test cover |
 | `largeD`, `largeH`, `smallD`, `smallH` | 5, 3, 2, 1 mm | Magnets and their pockets |
 
-The cover also has `micX`, `micY`, `micL` and `micW`, the microphone's position and size on the board, and `micGap`, the room around it (0.3 mm). They are typed in from KiCad, so update them in `build.py` if the microphone moves.
+The back cover has its own: `cupIn` is how far the snap lips reach in, `cupGap` the room around the battery holder, `cellRoom` the radius of the cradle under the cell, `loopR` and `loopT` the radius of the earwire hole and the thickness around it. The holder's size (`holdX`, `holdTop`, `holdCut`) is typed in, so `boardD` can only change by a little here.
+
+The test cover also has `micX`, `micY`, `micL` and `micW`, the microphone's position and size on the board, and `micGap`, the room around it (0.3 mm). They are typed in from KiCad, so update them in `build.py` if the microphone moves.
 
 The board comes from KiCad and does not resize with `boardD`. Change the outline in KiCad and the parameter here together.
 
-In [ranges.csv](ranges.csv), 83 of 90 single changes rebuild as one solid. Known limits:
+In [ranges.csv](ranges.csv), 106 of 113 single changes rebuild as one solid. Known limits:
 
-- **Cover:** `wall` 1.1 mm and up, because the two 0.5 mm edge rounds use up a 1 mm wall. `boardT` 0.6 mm fails at the nominal `cavity`; 0.7 mm works.
+- **Test cover:** `wall` 1.1 mm and up, because the two 0.5 mm edge rounds use up a 1 mm wall. `boardT` 0.6 mm fails at the nominal `cavity`; 0.7 mm works.
 - **Alignment base:** `boardD` 23 mm and up. The battery holder is 22.5 mm wide, so a 22 mm board cannot carry it.
 - **Earwire and lever:** traced from the archived part, so they change little. `wireScale` 0.95 and 1.1 and `metal` 0.12 mm fail. `wireD` fails at 0.75 mm on the lever, and works from 0.78 to 1 mm.
 
@@ -76,28 +80,41 @@ A variation that builds is not a checked design. Run `assembly.py --check` after
 
 ## Verification
 
-`verify.py` measures the distance between the two surfaces in both directions, so it finds missing, extra or moved features that a volume comparison would hide. All 14 parts are single valid solids. The largest surface error is 0.049 mm, in the battery's stamped lettering; on every other part it is under 0.017 mm.
+`verify.py` measures the distance between the two surfaces in both directions, so it finds missing, extra or moved features that a volume comparison would hide. The 14 parts with a reference are single valid solids. The largest surface error is 0.049 mm, in the battery's stamped lettering; on every other part it is under 0.017 mm.
 
-The cover has one intended difference from Onshape, a notch for the microphone. `verify.py` cuts the same notch into the reference before comparing.
+The test cover has one intended difference from Onshape, a notch for the microphone. `verify.py` cuts the same notch into the reference before comparing.
 
 This shows that the models match their references. Nothing has been printed or test-fitted from them.
 
-## Changes from the Onshape design
+## Back cover
 
-- **Microphone notch in the cover.** The support ring used to cut 0.39 mm³ into a corner of the microphone. It now has a notch there, as deep as the window so that it prints without an overhang. The smallest gap to the microphone is 0.27 mm. The cover therefore fits one way round, with its eye at the top of the board, and allows about 2° of turn.
+![Pressing the ejector, and the cell sliding out](../render/images/cover-battery.jpg)
 
-![Inside of the cover, with the notch](../render/images/cover-inside.jpg)
+Why it looks like this is in [design ideas](../../docs/concepts/back-cover.md).
+
+- **Frame (`backCover`).** Five outlines are lofted from the round front rim to the shape of the battery holder. The neck of the loop is a loft too, and the sides are cut with spline curves. Nothing is deeper than the holder.
+- **Front.** Open. The rim stands 0.1 to 0.2 mm above the LEDs. Three short lips hold the board.
+- **Battery.** The holder opens towards the eye, so the frame is open behind the front ring there and the cell slides out under it. This was checked in steps of 1 to 2 mm, against the frame, the board and the holder without its springs: it passes with at most 5° of tilt.
+- **Ejector (`ejector`).** One flat, springy part. Its catch sits in a window in the frame. The bent arm was checked at 1, 2, 3 and 3.4 mm of travel and touches neither the frame nor the holder.
+- **Printing.** No supports. See [print settings](../../docs/manufacturing.md#back-cover).
+
+![Frame and ejector](../render/images/cover-inside.jpg)
+
+## Test cover
+
+The full cover differs from Onshape in one place: its support ring used to cut 0.39 mm³ into a corner of the microphone and now has a notch there.
 
 ## Open points in the design
 
-The overlap below comes from [interference.csv](interference.csv).
+The first overlap comes from [interference.csv](interference.csv).
 
 1. **The case tray hits the battery holder.** Two support pads cut 0.26 mm³ into the holder's corners on each earring. The Onshape case has the same overlap.
+2. **The case does not take the back cover.** Its tray has a 22 mm recess for the bare battery holder; the cover is 26.6 mm wide, and the ejector's button sticks out 1.9 mm below it. Each covered earring would overlap the tray by 157 mm³, of which the ejector is 107.
 
-Problems with the board itself, such as its markings and mask colour, are listed in [manufacturing](../../docs/manufacturing.md#fix-before-ordering).
+Problems with the board itself, such as its markings and mask colour, are listed in [manufacturing](../../docs/manufacturing.md#before-ordering).
 
 Two other overlaps are expected. The battery sits 3.18 mm³ into the holder's springs, which are modelled relaxed. The earwire touches the hoop by 0.002 mm³ where it hangs. The check covers solids only, so it skips the silkscreen and solder mask, which KiCad exports as bare surfaces.
 
 ## Component models changed for this
 
-The KiCad 3D models of the microphone (`SPH0641LU4H`) and hall sensor (`HAL2041SO`) were corrected. Their VRML files used the wrong unit and appeared ten times too small. The microphone body was also turned 180° from its pads, and the hall sensor's pin 1 dot was at the wrong corner. Footprints and the board layout are unchanged.
+The light sensor (`ALS-PT19`) has its own model now, drawn from the datasheet; it used to be shown as a resistor. The KiCad 3D models of the microphone (`SPH0641LU4H`) and hall sensor (`HAL2041SO`) were corrected. Their VRML files used the wrong unit and appeared ten times too small. The microphone body was also turned 180° from its pads, and the hall sensor's pin 1 dot was at the wrong corner.
