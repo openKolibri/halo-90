@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1150" width="2000" height="1150">
+<rect width="2000" height="1150" fill="#ffffff"/>
+<text x="60.0" y="66.0" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#1c2024" text-anchor="start" font-weight="600">Option B: 156 LEDs in two staggered rings</text>
+<text x="60.0" y="102.0" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#5d666f" text-anchor="start">Bottom of the board, front view. Red outline: LED body, 0.65 × 0.35 mm. Gold: JLC land, two pads 0.17 × 0.28 mm. Sizes in mm.</text>
+<clipPath id="c"><rect x="60" y="135" width="1640" height="900"/></clipPath><g clip-path="url(#c)">
+<circle cx="900.0" cy="-3027.0" r="3960.0" fill="#f1f3f4" stroke="#1c2024" stroke-width="3"/>
+<polygon points="853.80,573.55 853.80,629.65 946.20,629.65 946.20,573.55" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="853.80,708.35 853.80,764.45 946.20,764.45 946.20,708.35" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="842.25,561.75 842.25,776.25 957.75,776.25 957.75,561.75" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="1143.67,565.59 1148.19,621.51 1240.29,614.07 1235.77,558.15" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1154.52,699.96 1159.03,755.88 1251.14,748.44 1246.62,692.52" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1131.21,554.76 1148.47,768.56 1263.60,759.27 1246.34,545.47" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="1431.97,534.33 1440.97,589.71 1532.17,574.88 1523.17,519.51" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1453.59,667.39 1462.59,722.77 1553.79,707.94 1544.79,652.57" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1418.67,524.54 1453.08,736.26 1567.09,717.74 1532.68,506.01" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="1716.81,479.98 1730.24,534.45 1819.95,512.34 1806.52,457.87" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1749.07,610.87 1762.50,665.34 1852.21,643.22 1838.79,588.75" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1702.77,471.29 1754.11,679.55 1866.25,651.91 1814.92,443.65" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="-6.52,457.87 -19.95,512.34 69.76,534.45 83.19,479.98" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="-38.79,588.75 -52.21,643.22 37.50,665.34 50.93,610.87" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="-14.92,443.65 -66.25,651.91 45.89,679.55 97.23,471.29" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="276.83,519.51 267.83,574.88 359.03,589.71 368.03,534.33" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="255.21,652.57 246.21,707.94 337.41,722.77 346.41,667.39" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="267.32,506.01 232.91,717.74 346.92,736.26 381.33,524.54" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="564.23,558.15 559.71,614.07 651.81,621.51 656.33,565.59" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="553.38,692.52 548.86,748.44 640.97,755.88 645.48,699.96" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="553.66,545.47 536.40,759.27 651.53,768.56 668.79,554.76" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="985.53,242.76 987.79,298.81 1080.11,295.09 1077.85,239.03" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="990.96,377.45 993.22,433.51 1085.54,429.78 1083.28,373.73" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="973.51,231.43 982.15,445.76 1097.56,441.11 1088.92,226.78" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="1248.36,225.27 1255.12,280.96 1346.85,269.82 1340.08,214.13" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1264.61,359.09 1271.37,414.78 1363.10,403.65 1356.33,347.95" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1235.47,214.95 1261.33,427.89 1375.98,413.97 1350.13,201.03" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="1508.93,186.69 1520.15,241.66 1610.68,223.18 1599.46,168.21" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1535.89,318.77 1547.11,373.74 1637.65,355.26 1626.42,300.29" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1495.25,177.44 1538.16,387.61 1651.32,364.51 1608.42,154.34" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="1765.55,127.27 1781.16,181.16 1869.91,155.45 1854.30,101.57" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1803.05,256.76 1818.66,310.64 1907.41,284.93 1891.80,231.05" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="1751.17,119.16 1810.85,325.19 1921.79,293.05 1862.11,87.02" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="-54.30,101.57 -69.91,155.45 18.84,181.16 34.45,127.27" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="-91.80,231.05 -107.41,284.93 -18.66,310.64 -3.05,256.76" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="-62.11,87.02 -121.79,293.05 -10.85,325.19 48.83,119.16" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="200.54,168.21 189.32,223.18 279.85,241.66 291.07,186.69" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="173.58,300.29 162.35,355.26 252.89,373.74 264.11,318.77" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="191.58,154.34 148.68,364.51 261.84,387.61 304.75,177.44" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="459.92,214.13 453.15,269.82 544.88,280.96 551.64,225.27" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="443.67,347.95 436.90,403.65 528.63,414.78 535.39,359.09" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="449.87,201.03 424.02,413.97 538.67,427.89 564.53,214.95" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+<polygon points="722.15,239.03 719.89,295.09 812.21,298.81 814.47,242.76" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="716.72,373.73 714.46,429.78 806.78,433.51 809.04,377.45" fill="#c99a2e" stroke="none" stroke-width="1"/>
+<polygon points="711.08,226.78 702.44,441.11 817.85,445.76 826.49,231.43" fill="rgba(210,47,39,.12)" stroke="#d22f27" stroke-width="3"/>
+</g>
+<line x1="900.00" y1="669.00" x2="900.00" y2="997.00" stroke="#5d666f" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="1197.40" y1="657.02" x2="1197.40" y2="997.00" stroke="#5d666f" stroke-width="1.2" stroke-dasharray="6 5"/>
+<line x1="900.00" y1="985.00" x2="1197.40" y2="985.00" stroke="#1c2024" stroke-width="1.6" />
+<polygon points="900.00,985.00 911.00,989.00 911.00,981.00" fill="#1c2024" stroke="none" stroke-width="1"/>
+<polygon points="1197.40,985.00 1186.40,989.00 1186.40,981.00" fill="#1c2024" stroke="none" stroke-width="1"/>
+<text x="1209.4" y="992.0" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#1c2024" text-anchor="start">0.90 pitch</text>
+<line x1="1701.90" y1="850.96" x2="1735.00" y2="850.96" stroke="#5d666f" stroke-width="1.2" />
+<text x="1745.0" y="858.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1c2024" text-anchor="start">board edge R12</text>
+<line x1="1701.90" y1="690.75" x2="1735.00" y2="690.75" stroke="#5d666f" stroke-width="1.2" />
+<text x="1745.0" y="697.8" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1c2024" text-anchor="start">LED outer end R11.52</text>
+<line x1="1701.90" y1="580.96" x2="1735.00" y2="580.96" stroke="#5d666f" stroke-width="1.2" />
+<text x="1745.0" y="588.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1c2024" text-anchor="start">LED centres R11.2</text>
+<line x1="1701.90" y1="471.01" x2="1735.00" y2="471.01" stroke="#5d666f" stroke-width="1.2" />
+<text x="1745.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1c2024" text-anchor="start">LED inner end R10.88</text>
+<line x1="1701.90" y1="352.41" x2="1735.00" y2="352.41" stroke="#5d666f" stroke-width="1.2" />
+<text x="1745.0" y="359.4" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1c2024" text-anchor="start">LED outer end R10.52</text>
+<line x1="1701.90" y1="242.08" x2="1735.00" y2="242.08" stroke="#5d666f" stroke-width="1.2" />
+<text x="1745.0" y="249.1" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1c2024" text-anchor="start">LED centres R10.2</text>
+<line x1="1701.90" y1="131.55" x2="1735.00" y2="131.55" stroke="#5d666f" stroke-width="1.2" />
+<text x="1745.0" y="138.5" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1c2024" text-anchor="start">LED inner end R9.88</text>
+<text x="60.0" y="1110.0" font-family="Helvetica, Arial, sans-serif" font-size="23" fill="#1c2024" text-anchor="start" font-weight="600">156 LEDs   ·   gap between bodies 0.36 (JLC recommends 0.15)   ·   gap between lands 0.45   ·   13 pins</text>
+</svg>

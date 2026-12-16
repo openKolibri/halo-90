@@ -1,0 +1,6 @@
+option,leds,rings,lines,gap_mm,land_gap_mm,to_parts_mm,to_edge_mm,share_of_light,sweeps_per_s,slot_us_for_87_sweeps,drc
+now,90,1,10,0.233,0.180,,,100,87,128,
+132,132,1,12,0.168,0.239,3.483,0.474,68,59,87,clear
+156,156,2,13,0.359,0.448,2.483,0.474,58,50,74,clear
+240,240,2,16,0.175,0.247,2.633,0.474,38,33,48,clear
+ceiling,582,5,25,0.150,0.222,0.293,0.424,15,13,20,clear
