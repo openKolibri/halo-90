@@ -31,7 +31,53 @@ In the CAD none of them overlaps the board, its parts, the battery or a 0.45 mm 
 
 **Test** with the battery out. The scalloped edge of the battery holder points to the loop. Try 4 first and work down to 1, so that no board gets stuck in a ring that is too tight. Press on the board's edge, never on the LEDs.
 
-The sizes are in `TESTS` in [attachment.py](../../case/solidcraft/attachment.py). Run it again after a change.
+### Results of the first set
+
+| No. | On a 0v9 board |
+| ---: | --- |
+| 7 | **Holds, but not tightly, and the board can be turned in it** |
+| 1, 2, 3, 4, 5 | Loose, as first reported. To be confirmed. |
+| 6, 8 to 13 | Not judged yet |
+
+The photos also show:
+
+- **Daylight at the sides.** It came from the room for the solder tabs, which was 42° long and cut right through. The tabs are behind the board and need far less.
+- **A gap at the bottom,** from the stub pocket. This board's stub is gone.
+- **Small loop holes.** The 1.3 mm ones look nearer 0.8 mm. This is read from a photo, not measured.
+- **The brim still on.** It is slow to remove from parts this thin.
+
+## Second set
+
+Eight holders built on no. 7. Printed in December 2026; the fit on real boards is still to be reported.
+
+![The second set of numbered holders](attachment-test-2.jpg)
+
+| No. | Grip | Room around the board | Lip | Lips press down by |
+| ---: | --- | ---: | ---: | ---: |
+| 14 | Snap | 0 | 0.25 mm | 0.05 mm |
+| 15 | Snap | 0 | 0.25 mm | 0.12 mm |
+| 16 | Snap | 0.05 mm too tight | 0.30 mm | 0.12 mm |
+| 17 | 15 with a pocket for the top stub | 0 | 0.25 mm | 0.12 mm |
+| 18, 19, 20 | Press fit | 0.05, 0.10, 0.15 mm too tight | | |
+| 21 | Glue ring | 0.10 mm | | |
+
+What changed on all of them:
+
+- **The board cannot spin.** Two slots in the ledge catch the battery holder's solder tabs. In the CAD they stop it after 4° either way. They are as wide as the solder pads, so that the solder fits too.
+- **No gaps in front.** The sides are closed, and so are the stub pockets, except the top one on 17. File the stubs flush for the others.
+- **Lips that press.** They start slightly below the board's front edge and slope over it, so they take up the play. They cannot reach much further: the LEDs begin 0.37 mm from the edge.
+- **Larger loop hole,** 1.7 mm in the CAD.
+- **No brim.**
+
+**One way round:** only 17 does this. Leave the stub on at the top of the board and file the bottom one flush. Upside down, the stub then hits the ring. The other seven still take the board upside down, so point the scalloped edge of the battery holder to the loop. Posts behind the board that meet the battery holder were considered, but its walls start 1.5 mm or more behind the board, so the holder would no longer print flat. A small notch in the edge of the 1v0 board would do it for every board.
+
+In the CAD none of them overlaps the parts, the solder pads or the battery, and the battery slides out, tipped by up to 5°. The ones that are too tight squeeze only the board's edge.
+
+**Print** [attachment-test-2-pla.bgcode](../../case/solidcraft/print/attachment-test-2-pla.bgcode) on a CORE One with the high-flow 0.4 mm nozzle: 5 minutes, 2 g of PLA. Clean the bed first, as there is no brim. For another printer, slice [attachment-test-2.3mf](../../case/solidcraft/print/attachment-test-2.3mf).
+
+**Test** 14, 15, 16, then 18, 19, 20, with the battery out. Line the solder tabs up with the slots and press on the board's edge, never on the LEDs. Stop if it needs real force.
+
+The sizes of both sets are in `TESTS` and `SECOND` in [attachment.py](../../case/solidcraft/attachment.py). Run it again after a change.
 
 ## Fuller holders
 
@@ -82,7 +128,7 @@ For the snap-on cover, push the ejector in before the board. See [building an ea
 | Battery sliding out past a glue-on ring | Clear, tipped by up to 6°. Checked against the ring only, not the holder's springs. |
 | Sliced tool paths | Closed walls and eyes, no supports needed |
 
-Nothing has been test-fitted yet. The positions of the stubs come from photos of the panel. If a ring is tight or loose, change `glueR` in `glueRing()` in [build.py](../../case/solidcraft/build.py). PLA softens at about 55 °C, so do not leave one in a hot car, and the ejector's arm may crack in PLA after repeated use.
+None of these fuller holders has been test-fitted yet. The positions of the stubs come from photos of the panel. If a ring is tight or loose, change `glueR` in `glueRing()` in [build.py](../../case/solidcraft/build.py). PLA softens at about 55 °C, so do not leave one in a hot car, and the ejector's arm may crack in PLA after repeated use.
 
 To build the parts and the plate again:
 

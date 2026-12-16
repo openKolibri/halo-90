@@ -596,10 +596,10 @@ def wearables():
     backdrop(s, 0, (.50, .50, .50), 20)
     soft_light(s, (0, 0, .4), 1.0, 1.4)
 
-def attachment():
+def attachment(name='attachment-test', rows=(range(1, 6), range(6, 11), range(11, 14)), shift=0):
     """The numbered test holders, laid out as on the printed plate."""
-    s = shot('attachment-test', (0, -12, 34), (0, -.3, 0), 62, (2400, 1700))
-    for i, row in enumerate([range(1, 6), range(6, 11), range(11, 14)]):
+    s = shot(name, (0, -12, 34), (0, -.3, 0), 62, (2400, 1700 if len(rows) > 2 else 1200))
+    for i, row in enumerate(rows):
         for k, number in enumerate(row):
             path = DATA / f'attachment/{number}.stl'
             if not path.exists(): continue               # made by solidcraft/attachment.py
@@ -611,9 +611,11 @@ def attachment():
             o.data.transform(Matrix.Scale(CM, 4))
             o.data.materials.clear()
             o.data.materials.append(MATERIALS['ejector'])
-            o.matrix_world = Matrix.Translation(((k - (len(row) - 1) / 2) * 3.6, 3.75 - 3.95 * i - (.6 if i == 2 and number != 12 else 0), 0))
+            o.matrix_world = Matrix.Translation(((k - (len(row) - 1) / 2) * 3.6, 3.75 - shift - 3.95 * i - (.6 if i == 2 and number != 12 else 0), 0))
     backdrop(s, 0, (.42, .42, .42), 26)
     soft_light(s, (0, 0, 0), .9, 1.8)
+
+def attachment_second(): attachment('attachment-test-2', (range(14, 18), range(18, 22)), 2.1)
 
 CONCEPTS = {}
 
@@ -651,7 +653,7 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'wearables': wearables, 'attachment-test': attachment, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,

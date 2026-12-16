@@ -149,6 +149,10 @@ Minimal holders for the 0v9 boards that differ only in how they grip: press fit,
 
 ![Thirteen numbered test holders](./docs/concepts/attachment-test.jpg)
 
+Snap lips held the board in the first test, but let it spin. A second set grips tighter and has slots that stop it turning:
+
+![The second set of eight holders](./docs/concepts/attachment-test-2.jpg)
+
 Fuller designs for earrings, pendants and a necklace:
 
 ![Six printed holders with the board in each](./docs/concepts/wearables.jpg)

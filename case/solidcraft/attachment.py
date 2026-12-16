@@ -1,7 +1,8 @@
 """Minimal holders that differ only in how they grip the board, to try on real boards.
 
-    python3 attachment.py          build them all and lay them out on print/attachment-test.3mf
-    python3 attachment.py 5 9      build only these; the plate is not written
+    python3 attachment.py          build them all and lay them out on print/attachment-test.3mf and attachment-test-2.3mf
+    python3 attachment.py 5 9      build only these; no plate is written
+    python3 attachment.py second   build the second set, 14 to 21, and its plate
 
 Every holder is a band two lines (0.9 mm) wide around the 24 mm board with one loop. Printed flat on its back.
 A numbered tag hangs on each by a thin neck and snaps off.
@@ -35,20 +36,37 @@ TESTS = {
     12: dict(name='Open clip, pendant', room=.05, lip=.20, reach=145, loop=LARGE),
     13: dict(name='Glue cap, pendant', room=.10, reach=38, cap=True, loop=LARGE),
 }
+# The second set, after trying the first on a board. Slots in the ledge catch the battery holder's solder tabs, so the
+# board cannot turn. The sides and, except on 17, the stub pockets are closed. `squeeze` is how far the lips start below
+# the board's front edge (mm), so that they press it down. The lips end just outside the LEDs, which reach 11.63 mm.
+SECOND = {
+    14: dict(name='Snap', room=0, lip=.25, squeeze=.05),
+    15: dict(name='Snap, pressing', room=0, lip=.25, squeeze=.12),
+    16: dict(name='Snap, pressing, tight', room=-.05, lip=.30, squeeze=.12),
+    17: dict(name='Snap, pressing, one way round', room=0, lip=.25, squeeze=.12, stub=True),
+    18: dict(name='Press fit, 0.05 mm tight', room=-.05),
+    19: dict(name='Press fit, 0.10 mm tight', room=-.10),
+    20: dict(name='Press fit, 0.15 mm tight', room=-.15),
+    21: dict(name='Glue ring', room=.10, ledge=1.0),
+}
+for test in SECOND.values(): test.update(second=True, loop=.85)      # small holes came out about 0.5 mm narrower
+TESTS |= SECOND
+SLOT = 3.3                      # half the width of a slot: the solder pad's, and 0.1 mm
 SEGMENTS = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
 
-def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, loop=SMALL):
+def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, loop=SMALL, second=False, squeeze=0, stub=False):
     seat = R + room
-    out = seat + BAND
+    out = max(seat, R if second else 0) + BAND
+    first = not second
     top = T + .6 if lip else T + .4                      # just above the LEDs, or room for the lip
     cyl('Band', out, BACK, top - BACK, 'new', body_name=f'Holder {number}')
     def sector(name, r0, r1, z0, z1, a, w, op='cut'):
         turned(name, [[r0, z0], [r1, z0], [r1, z1], [r0, z1]], a, w, op=op)
     # The band steps out round the battery holder's solder tabs, and round the stub left by the panel.
-    for a in (0, 180): sector(f'Tab bow {a}', R - .5, out + .3, BACK, top, a, 48, 'join')
-    sector('Stub bow', R - .5, out + .45, BACK, top, 270, 24, 'join')
+    for a in (0, 180) if first else (): sector(f'Tab bow {a}', R - .5, out + .3, BACK, top, a, 48, 'join')
+    if first: sector('Stub bow', R - .5, out + .45, BACK, top, 270, 24, 'join')
     # The loop, as close to the board as the upper stub allows, on a neck as wide as the loop.
-    d = seat + .45 + .85 + loop
+    d = seat + (.45 if first or stub else .1) + .85 + loop
     w = loop + WALL
     poly('Neck', [[-w - 1.1, seat + .4], [-w - .55, out + .1], [-w, d - .1], [w, d - .1], [w + .55, out + .1], [w + 1.1, seat + .4]], BACK, TALL, 'join')
     zt, c = BACK + TALL, .1
@@ -57,16 +75,19 @@ def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, l
     # Where the board goes. A lip leans over its front edge at 45 degrees and has a lead-in above.
     if lip:
         edge_r = R - lip
-        rise = seat - edge_r
-        turned('Seat', [[0, 0], [seat, 0], [seat, T], [edge_r, T + rise], [edge_r + .35 - rise + .1, top], [edge_r + .35 - rise + .1, top + 1], [0, top + 1]])
-        if not reach:                                    # three short lips between LEDs on a closed band
-            for a in (30, 150, 270): sector(f'No lip {a}', 8, seat, T - .1, top + 1, a, 92)
+        rise, low = seat - edge_r, T - squeeze
+        turned('Seat', [[0, 0], [seat, 0], [seat, low], [edge_r, low + rise], [edge_r + .35 - rise + .1, top], [edge_r + .35 - rise + .1, top + 1], [0, top + 1]])
+        if not reach:                                    # three short lips on a closed band, none at a stub pocket
+            for a in (90, 210, 330) if stub else (30, 150, 270): sector(f'No lip {a}', 8, seat, low - .1, top + 1, a, 92)
     else:
         cyl('Seat', seat, 0, top + 1)
     if cap: box('Open back', -20, -40, BACK - 1, 40, 49.8, 3)
     else: cyl('Open back', R - ledge, BACK - 1, 3)
-    for a in (0, 180): sector(f'Tab room {a}', 8, seat + .3, BACK - 1, top + 1, a, 42)
-    for a in (90, 270): sector(f'Stub room {a}', 11.5, seat + .45, 0, top + 1, a, 17)
+    if first:
+        for a in (0, 180): sector(f'Tab room {a}', 8, seat + .3, BACK - 1, top + 1, a, 42)
+    else:
+        box('Tab slots', -R - .2, -SLOT, BACK - 1, 2 * R + .4, 2 * SLOT, 1 - BACK)
+    for a in (90, 270) if first else (90,) if stub else (): sector(f'Stub room {a}', 11.5, seat + .45, 0, top + 1, a, 17)
     for i, a in enumerate((42, 66, 114, 138, 222, 246, 294, 318) if ribs else ()):
         x, y = (seat + .35 - ribs) * math.cos(math.radians(a)), (seat + .35 - ribs) * math.sin(math.radians(a))
         cyl(f'Rib {i}', .35, 0, top - .2, 'join', x=round(x, 4), y=round(y, 4))
@@ -104,6 +125,9 @@ def make(number):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    chosen = [int(a) for a in sys.argv[1:]]
+    second = sys.argv[1:] == ['second']
+    chosen = list(SECOND) if second else [int(a) for a in sys.argv[1:]]
     for n in chosen or TESTS: make(n)
-    if not chosen: plate.lay_out([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13]], OUT, ROOT / 'print/attachment-test.3mf', {n: f'{n} {t["name"]}' for n, t in TESTS.items()})
+    titles = {n: f'{n} {t["name"]}' for n, t in TESTS.items()}
+    if not chosen: plate.lay_out([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13]], OUT, ROOT / 'print/attachment-test.3mf', titles)
+    if second or not chosen: plate.lay_out([[14, 15, 16, 17], [18, 19, 20, 21]], OUT, ROOT / 'print/attachment-test-2.3mf', titles)
