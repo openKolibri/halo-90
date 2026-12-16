@@ -9,8 +9,10 @@ The case, tools and earring parts as parametric SolidCraft designs, with the KiC
 | File | What it is |
 | --- | --- |
 | [halo-90-assembly.sc](halo-90-assembly.sc) | All the parts and the board, in four assemblies with one parameter table. Open this one first. |
-| [models](models/), [step](step/) | The 16 parts on their own, as SolidCraft designs and STEP files |
-| [print](print/) | Back cover and ejector as STL, lying the way they print |
+| [models](models/), [step](step/) | The 21 parts on their own, as SolidCraft designs and STEP files |
+| [print](print/) | Covers, hoop and [wearable holders](../../docs/concepts/wearables.md) as STL, lying the way they print, and all of them on one plate |
+| [plate.py](plate.py) | Lays out that plate |
+| [attachment.py](attachment.py) | Thirteen minimal holders to [test how to attach the board](../../docs/concepts/wearables.md#attachment-test) |
 | [build.py](build.py) | Generates the parts |
 | [assembly.py](assembly.py) | Exports the board from KiCad, builds the assembly, writes meshes for Blender |
 | [verify.py](verify.py), [verification.csv](verification.csv) | Compares each part with its reference STEP |
@@ -41,6 +43,7 @@ After a board change only `assembly.py` is needed. It exports tracks, pads, zone
 | --- | --- |
 | `caseTop`, `caseBottom` | Storage case lid and tray |
 | `backCover`, `ejector` | Slim frame around the board and battery holder, and the springy button that pushes the cell out. New in 1v0, so they have no reference. |
+| `glueEarring`, `gluePendant`, `gluePendantPetal`, `glueNecklace`, `backCoverPendant` | [Holders for wearing the 0v9 boards](../../docs/concepts/wearables.md). New, and not in the assembly. |
 | `cover` | Full cover over the LEDs. Only a test; not in the assembly. |
 | `earringHoop` | Open hoop that snaps around the board. The narrow slit up its neck lets it flex. |
 | `alignBase`, `alignTop` | Jig that holds hoop, board and battery holder for soldering |

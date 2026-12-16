@@ -23,6 +23,9 @@ COLOURS = {'caseTop': '#2f6fd0', 'caseBottom': '#c2185b', 'backCover': '#e8e8ea'
            'alignBase': '#3a3f47', 'alignTop': '#f08a24', 'cell': '#b9bcc2', 'magnet5': '#9fa3a8',
            'magnet2': '#9fa3a8', 'earwire': '#d9b25f', 'lever': '#d9b25f', 'rivet': '#d9b25f'}
 
+# Other holders for the same board. They are not in the assembly, but the renders show them.
+WEARABLES = ['glueEarring', 'gluePendant', 'gluePendantPetal', 'glueNecklace', 'backCoverPendant']
+
 def export_board():
     WORK.mkdir(exist_ok=True)
     for kind in ['step', 'glb']:
@@ -129,7 +132,7 @@ def export_scene():
     """Write what Blender needs: each part's mesh once, and where every placement goes."""
     meshes = WORK / 'parts'
     meshes.mkdir(exist_ok=True)
-    for name in COLOURS:
+    for name in [*COLOURS, *WEARABLES]:
         (WORK / 'mesh.json').write_text(json.dumps(dict(commands=[dict(command='file.export', params=dict(
             path=str(meshes / f'{name}.glb'), quality='fine'))])))
         subprocess.run([build.CLI, 'run', str(WORK / 'mesh.json'), '--in', str(ROOT / f'models/{name}.sc'), '--quiet'],

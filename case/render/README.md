@@ -15,6 +15,7 @@
 ```bash
 cd case/solidcraft && python3 assembly.py      # fresh board, placements and meshes
 /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 ../../pcb/led-study.py      # concept boards
+python3 attachment.py                          # test holders, for attachment-test
 cd ../render
 blender -b --factory-startup -P render.py -- --draft           # quick look, about a minute
 blender -b --factory-startup -P render.py                      # halo-90.blend and images/
@@ -24,7 +25,7 @@ Add shot names to render only those, for example `-- case-open board-front`. Add
 
 `render.py` overwrites `halo-90.blend`, so make lasting changes in the script. Cameras stay put between runs, so committing the images lets you compare a design change in the git history.
 
-The two `leds-0201` shots belong to the [0201 LED study](../../docs/concepts/leds-0201.md) and are saved beside it. So are the four `case-translucent` shots, for the [see-through case](../../docs/concepts/translucent-case.md).
+The two `leds-0201` shots belong to the [0201 LED study](../../docs/concepts/leds-0201.md) and are saved beside it. So are the four `case-translucent` shots, for the [see-through case](../../docs/concepts/translucent-case.md), and `wearables` and `attachment-test`, for the [printed holders](../../docs/concepts/wearables.md).
 
 ## What is in the scene
 

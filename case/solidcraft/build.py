@@ -237,10 +237,12 @@ def turned(name,pts,centre=0,angle=360,x=0,y=0,op='cut'):
 def mm(pts):return [[f'{x} mm',f'{y} mm'] for x,y in pts]
 def curve(points):
     cmd('sketch.spline.fit_point',points=[[f'{x} mm' if isinstance(x,(int,float)) else x,f'{y} mm' if isinstance(y,(int,float)) else y] for x,y in points])
-def backCover():
+def backCover(pendant=False):
     """Frame around the board and battery holder. The front and back are open. The battery slides in from the
-    top, and the separate ejector under it pushes it out again. Printed front rim down, with no supports."""
+    top, and the separate ejector under it pushes it out again. Printed front rim down, with no supports.
+    The pendant has a 4 mm eye for a necklace cord or jump ring instead of the small one for an earwire."""
     cover_parameters()
+    if pendant: params(loopR='2 mm',eyeY='boardD/2+5 mm')
     # The outside narrows from the round rim to the shape of the battery holder. It swells over the holder's
     # corners, and at the right (as seen from the front), where the ejector clips in.
     bump=lambda a,c,w:math.exp(-(((a-c+180)%360-180)/w)**2)
@@ -295,6 +297,36 @@ def backCover():
     # Socket for the ejector: a slot beside the holder, and a window that its button clicks into.
     box('Ejector slot','roomX-0.1 mm','-20 mm','cupBack-1 mm','tailT+0.1 mm','24.3 mm','-cupBack+1 mm-1.5 mm')
     box('Ejector window','roomX',0.1,-3.95,5,2.8,2)
+def glueRing(eyes=((90,16,.7),),petals=0):
+    """Slim ring that the board is glued into from the front. Printed flat on its back.
+    eyes: (direction in degrees, distance from the centre, hole radius) of each loop."""
+    params(glueR='boardD/2+2*fit',glueOut='glueR+3.25*nozzle',glueBack='-3*layer',glueRim='boardT+2*layer',
+        ledgeR='boardD/2-1 mm',eyeT='1.5 mm',eyeTop='glueBack+eyeT',tabR='glueR+nozzle',stubR='glueR+0.55 mm')
+    if petals:
+        sketch('Petal outline','glueBack')
+        pts=[[f'{(14.6+.8*math.cos(petals*a))*math.cos(a+math.pi/2):.6f} mm',f'{(14.6+.8*math.cos(petals*a))*math.sin(a+math.pi/2):.6f} mm'] for a in (math.tau*i/(8*petals) for i in range(8*petals))]
+        cmd('sketch.spline.fit_point',points=pts+pts[:1])
+        extrude('Ring','glueRim-glueBack','new',body_name='Glue ring')
+    else:
+        cyl('Ring','glueOut','glueBack','glueRim-glueBack','new',body_name='Glue ring')
+        edge('Soft front','0.4 mm',[[13.5,0,1.2]])
+        edge('Soft back','0.2 mm',[[13.5,0,-.6]])
+    for i,(a,d,r) in enumerate(eyes):
+        # A loop on a neck that spreads into the ring.
+        c,n=math.cos(math.radians(a)),math.sin(math.radians(a))
+        at=lambda u,v:[f'{u*c-v*n:.6f} mm',f'{u*n+v*c:.6f} mm']
+        x,y=at(d,0); w=r+1.5
+        poly(f'Neck {i}',[at(12.7,-w-1.2),at(d-.4*w,-.9*w),at(d-.4*w,.9*w),at(12.7,w+1.2)],'glueBack','eyeT','join')
+        turned(f'Loop {i}',[[r-.2,'glueBack'],[f'{r} mm+eyeT-0.3 mm','glueBack'],[f'{r} mm+eyeT','glueBack+0.3 mm'],[f'{r} mm+eyeT','eyeTop-0.3 mm'],[f'{r} mm+eyeT-0.3 mm','eyeTop'],[r-.2,'eyeTop']],x=x,y=y,op='join')
+        turned(f'Loop bore {i}',[[0,'glueBack-1 mm'],[r+.3,'glueBack-1 mm'],[r+.3,'glueBack'],[r,'glueBack+0.3 mm'],[r,'eyeTop-0.3 mm'],[r+.3,'eyeTop'],[r+.3,'eyeTop+1 mm'],[0,'eyeTop+1 mm']],x=x,y=y)
+    cyl('Board seat','glueR',0,'glueRim+1 mm')
+    cyl('Open back','ledgeR','glueBack-1 mm','3 mm')
+    # The ledge is only at the bottom. Elsewhere the battery holder and the cell need the room.
+    ring=lambda name,r,z,a,w:turned(name,[[8,z],[r,z],[r,'glueRim+1 mm'],[8,'glueRim+1 mm']],a,w)
+    ring('Open sides','glueR','glueBack-1 mm',90,256)
+    # Room for the holder's solder at the sides, and for the stubs left where the board was broken out of its panel.
+    for a in (0,180): ring(f'Solder room {a}','tabR','glueBack-1 mm',a,36)
+    for a in (90,270): ring(f'Stub room {a}','stubR',0,a,17)
 def ejector():
     """Springy tail that clips into the back cover, curls under the battery and pushes it up. Printed flat."""
     cover_parameters()
@@ -564,7 +596,10 @@ def cell():
                 else:cmd('sketch.arc.three_point',start=start,through=pt(seq[0]),end=end)
                 start=end
         extrude(f'Stamp {i+1}','stamp','join',direction='negative')
-MODELS={'cell':cell,'magnetJig':magnetJig,'earwire':earwire,'rivet':rivet,'lever':lever,'alignBase':alignBase,'cover':cover,'backCover':backCover,'ejector':ejector,'earringHoop':earringHoop,'caseTop':caseTop,'caseBottom':caseBottom,'arrow':arrow,'magnet5':lambda:mag(True),'magnet2':lambda:mag(False),'alignTop':alignTop}
+MODELS={'cell':cell,'magnetJig':magnetJig,'earwire':earwire,'rivet':rivet,'lever':lever,'alignBase':alignBase,'cover':cover,'backCover':backCover,'ejector':ejector,'backCoverPendant':lambda:backCover(True),
+    'glueEarring':glueRing,'gluePendant':lambda:glueRing([(90,17,2)]),'gluePendantPetal':lambda:glueRing([(90,18.2,2)],12),
+    'glueNecklace':lambda:glueRing([(48,15.8,1.1),(132,15.8,1.1)]),
+    'earringHoop':earringHoop,'caseTop':caseTop,'caseBottom':caseBottom,'arrow':arrow,'magnet5':lambda:mag(True),'magnet2':lambda:mag(False),'alignTop':alignTop}
 def commands(fn):
     global C
     C=[];P.clear();shared();fn()
@@ -575,7 +610,9 @@ def commands(fn):
         if k in used:used.update(re.findall(r'\b[A-Za-z_]\w*',str(v)))
     return [dict(command='parameters.add',params=dict(name=k,expression=v if isinstance(v,str) else f'{v} mm')) for k,v in P.items() if k in used]+C
 # Title, and whether the part is turned over to print: the cover stands on its front rim, the ejector on its back.
-PRINTS=dict(backCover=('back cover, front rim down',True),ejector=('battery ejector, back down',False))
+PRINTS=dict(backCover=('back cover, front rim down',True),ejector=('battery ejector, back down',False),
+    backCoverPendant=('snap-on pendant, front rim down',True),earringHoop=('earring hoop, back down',False),glueEarring=('glue-on earring ring, back down',False),
+    gluePendant=('glue-on pendant, back down',False),gluePendantPetal=('glue-on petal pendant, back down',False),glueNecklace=('glue-on necklace ring, back down',False))
 def lay_flat(stl,title,turn):
     """Set a binary STL down on z=0, the way it prints, after half a turn about X if asked."""
     count=struct.unpack_from('<I',stl,80)[0]

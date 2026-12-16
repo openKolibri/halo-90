@@ -140,7 +140,7 @@ MATERIALS = dict(
     mark=principled('Chip marking', (.6, .6, .6), .6),
     ceramic=principled('Capacitor ceramic', (.36, .22, .12), .5),
 )
-PART_MATERIAL = dict(caseTop='case_lid', caseBottom='case_tray', earringHoop='hoop', backCover='cover', ejector='ejector', alignBase='tool_base',
+PART_MATERIAL = dict(glueEarring='hoop', gluePendant='hoop', gluePendantPetal='hoop', glueNecklace='hoop', backCoverPendant='cover', caseTop='case_lid', caseBottom='case_tray', earringHoop='hoop', backCover='cover', ejector='ejector', alignBase='tool_base',
                      alignTop='tool_top', cell='cell', magnet5='magnet', magnet2='magnet', earwire='wire', lever='wire', rivet='wire')
 
 # See-through plastics to try on the case: the light each one lets through, and how strongly it is tinted.
@@ -584,6 +584,37 @@ def case_teal():
     backdrop(s, 0, (.74, .74, .73), 26)
     soft_light(s, (0, 0, .8), .95)
 
+def wearables():
+    """The holders to try out: the same board in each, lying on a table."""
+    s = shot('wearables', (0, -9, 28), (0, -.1, 0), 76, (2400, 1700), glow=3)
+    holders = [('glueEarring', 'Glue-on earring'), ('gluePendant', 'Glue-on pendant'), ('gluePendantPetal', 'Petal pendant'),
+               ('glueNecklace', 'Two-eye necklace'), ('backCoverPendant', 'Snap-on pendant'), ('earringHoop', 'Snap-on hoop')]
+    for i, (part, text) in enumerate(holders):
+        x, y = (i % 3 - 1) * 3.9, (2.25, -2.3)[i // 3]
+        add(s, 'earring-hoop', Matrix.Translation((x, y, .46)), skip=('earwire', 'lever', 'rivet'), swap=dict(earringHoop=part))
+        label(s, text, (x, y - 1.95, .005), .28)
+    backdrop(s, 0, (.50, .50, .50), 20)
+    soft_light(s, (0, 0, .4), 1.0, 1.4)
+
+def attachment():
+    """The numbered test holders, laid out as on the printed plate."""
+    s = shot('attachment-test', (0, -12, 34), (0, -.3, 0), 62, (2400, 1700))
+    for i, row in enumerate([range(1, 6), range(6, 11), range(11, 14)]):
+        for k, number in enumerate(row):
+            path = DATA / f'attachment/{number}.stl'
+            if not path.exists(): continue               # made by solidcraft/attachment.py
+            before = set(bpy.data.objects)
+            bpy.ops.wm.stl_import(filepath=str(path))
+            (o,) = set(bpy.data.objects) - before
+            for c in list(o.users_collection): c.objects.unlink(o)
+            s.collection.objects.link(o)
+            o.data.transform(Matrix.Scale(CM, 4))
+            o.data.materials.clear()
+            o.data.materials.append(MATERIALS['ejector'])
+            o.matrix_world = Matrix.Translation(((k - (len(row) - 1) / 2) * 3.6, 3.75 - 3.95 * i - (.6 if i == 2 and number != 12 else 0), 0))
+    backdrop(s, 0, (.42, .42, .42), 26)
+    soft_light(s, (0, 0, 0), .9, 1.8)
+
 CONCEPTS = {}
 
 def concept(option):
@@ -620,7 +651,7 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'wearables': wearables, 'attachment-test': attachment, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
@@ -649,7 +680,7 @@ if '--build-only' not in ARGS:
     for name in [a for a in ARGS if not a.startswith('-')] or SHOTS:
         s = bpy.data.scenes[name]
         # Pictures of ideas sit beside the documents about them.
-        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent')) and not DRAFT else out
+        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment')) and not DRAFT else out
         s.render.filepath = str(folder / f'{name}.jpg')
         bpy.ops.render.render(write_still=True, scene=name)
         print('rendered', name, flush=True)

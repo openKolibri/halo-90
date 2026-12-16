@@ -143,6 +143,16 @@ The case holds both earrings with their earwires attached. Four large magnets cl
 
 Case, hoop, covers and tools are parametric [SolidCraft designs](./case/solidcraft/). All but the back cover and ejector were checked against the [original Onshape CAD](./case/onshape/). The colours in the [renders](./case/render/) are only examples.
 
+### Holders to wear a board now
+
+Minimal holders for the 0v9 boards that differ only in how they grip: press fit, crush ribs, snap lips, open clip or glue. They are numbered, to find the best one on real boards. [How to print and test them](docs/concepts/wearables.md).
+
+![Thirteen numbered test holders](./docs/concepts/attachment-test.jpg)
+
+Fuller designs for earrings, pendants and a necklace:
+
+![Six printed holders with the board in each](./docs/concepts/wearables.jpg)
+
 ### See-through colours
 
 The same case in tinted see-through plastic, in the spirit of the iMac G3 and the special-edition Xbox consoles. An idea only: the [page about it](docs/concepts/translucent-case.md) covers how each finish could be made.
