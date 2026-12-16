@@ -1,0 +1,23 @@
+file,solids,valid,x_mm,y_mm,z_mm,volume_mm3
+step/2x1-N35.step,1,True,2.0,2.0,1.0,3.115227
+step/5x3-N35.step,1,True,5.0,5.0,3.0,58.640005
+step/arrow.step,1,True,12.0,18.0,0.2,19.2
+imports/CR-2032 v1.step,1,True,20.0,3.2,20.0,973.151827
+step/cover.step,1,True,26.6,31.1,3.8,1265.896792
+step/earringHoop.step,1,True,26.6,30.68564,1.8,196.957248
+step/leverback.step,2,True,10.9326,2.0066,16.55573,
+parts/leverback-1.step,1,True,4.77833,0.635,4.18162,6.040842
+parts/leverback-2.step,1,True,9.47114,0.762,13.55612,10.528131
+step/Part-Studio-2.step,2,True,26.6,40.0,18.395,11735.645195
+parts/alignTop.step,1,True,26.6,40.0,11.0,6448.376246
+parts/alignBase.step,1,True,26.6,40.0,8.0,5287.269563
+imports/CR2032.step,3,True,20.0,20.0,3.01345,216.190034
+step/CR-2032-v1.step,1,True,20.0,3.3,20.0,974.845896
+step/case.step,2,True,39.0,74.0,16.4,30894.994683
+parts/caseTop.step,1,True,39.0,74.0,8.2,13275.154666
+parts/caseBottom.step,1,True,39.0,74.0,11.2,17619.840018
+imports/leverback1.STEP,0,True,10.9326,2.0066,16.55573,
+imports/halo-90-accel.step,776,True,24.0,24.0,6.578,422.30359
+step/earringW-holder.step,779,True,26.6,65.54017,8.77815,6881.334114
+step/earringFDMcase.step,785,True,74.0,39.0,16.4,31755.014194
+step/halo-90-accel.step,776,True,24.0,24.0,6.578,422.272454

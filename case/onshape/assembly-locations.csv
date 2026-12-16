@@ -1,0 +1,17 @@
+assembly,part,bbox_center_x_mm,bbox_center_y_mm,bbox_center_z_mm,span_x_mm,span_y_mm,span_z_mm,volume_mm3
+earringFDMcase,5x3 N35,-11.84368,18.94201,-7.28392,5.0,5.0,3.0,58.64
+earringFDMcase,2x1 N35,5.35632,5.24201,-4.43392,2.0,2.0,1.0,3.11523
+earringFDMcase,5x3 N35,50.15632,-8.05799,-4.23392,5.0,5.0,3.0,58.64
+earringFDMcase,2x1 N35,32.95632,5.64201,-4.43392,2.0,2.0,1.0,3.11523
+earringFDMcase,5x3 N35,50.15632,-8.05799,-7.28392,5.0,5.0,3.0,58.64
+earringFDMcase,5x3 N35,-11.84368,18.94201,-4.23392,5.0,5.0,3.0,58.64
+earringFDMcase,BAT-HLD-001,1.15632,3.17781,-9.26892,23.5,15.0544,4.4,68.82995
+earringFDMcase,halo-90_PCB,1.15632,3.24201,-6.62892,24.0,24.0,0.71,319.55478
+earringFDMcase,caseBottom,19.15632,5.44201,-11.38392,74.0,39.0,11.2,17619.84002
+earringFDMcase,caseTop,19.15632,5.44201,-4.68392,74.0,39.0,8.2,13275.15467
+earringFDMcase,earringHoop,1.15632,5.28483,-6.68392,26.6,30.6856,1.8,196.95725
+earringW-holder,earringHoop,0.0,2.04282,0.3,26.6,30.6856,1.8,196.95725
+earringW-holder,BAT-HLD-001,0.0,-0.0642,-2.285,23.5,15.0544,4.4,68.82995
+earringW-holder,Body2,0.24605,35.54017,-2.67871,20.0,20.0,3.3,974.84562
+earringW-holder,halo-90_PCB,0.0,-0.0,0.355,24.0,24.0,0.71,319.55478
+earringW-holder,alignBase,0.0,0.0,-2.685,26.6,40.0,8.0,5287.25952

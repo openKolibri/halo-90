@@ -1,0 +1,14 @@
+studio,variable,expression,default_mm
+Part-Studio-2,clearence,0.2 mm,0.2
+cover,pcbDia,24 mm,24.0
+cover,clearance,0.1 mm,0.1
+cover,wallThickness,1.2 mm,1.2
+cover,pcbThickness,0.8 mm,0.8
+cover,cavityHeight,1.8 mm,1.8
+cover,supportRingOD,20 mm,20.0
+cover,supportRingID,14 mm,14.0
+cover,earwireHole,#wallThickness,1.2
+cover,earwireWallThickness,#wallThickness,1.2
+earringHoop,clearence,0.1 mm,0.1
+earringHoop,nozzleThickness,0.4 mm,0.4
+earringHoop,layerThickness,0.2 mm,0.2

@@ -9,3 +9,6 @@ pcb/_autosave*
 firmware/build
 tools/
 *.bak
+case/solidcraft/generated/
+*.blend1
+pcb/fab/

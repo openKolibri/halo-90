@@ -1,0 +1,447 @@
+"""Build halo-90.blend from the SolidCraft assembly and the KiCad board, and render it.
+
+Run case/solidcraft/assembly.py first; it writes the meshes and placements this reads.
+    blender -b --factory-startup -P render.py                   build the file, render every shot
+    blender -b --factory-startup -P render.py -- earring-front  just the named shots
+    ... -- --draft                                              small and quick, into generated/
+    ... -- --build-only                                         only write halo-90.blend
+
+One Blender unit is 1 cm. Each shot is its own scene in the file and shares its materials
+and meshes with the others. Change colours in MATERIALS and cameras in the shot functions.
+"""
+import json, math, sys
+from pathlib import Path
+import bmesh, bpy
+from mathutils import Matrix, Vector, Euler
+from mathutils.bvhtree import BVHTree
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / 'solidcraft/generated'
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+DRAFT = '--draft' in ARGS
+CM = 0.1                                            # millimetres to Blender units
+PLACEMENTS = json.loads((DATA / 'placements.json').read_text())
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+
+# ---------------------------------------------------------------- materials
+
+def principled(name, colour, rough=.5, metal=0., **inputs):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*colour, 1)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    for key, value in inputs.items():
+        b.inputs[key.replace('_', ' ')].default_value = value
+    return m
+
+def node(m, kind, **settings):
+    n = m.node_tree.nodes.new(kind)
+    for k, v in settings.items(): setattr(n, k, v)
+    return n
+
+def printed(name, colour, layer=.2, **inputs):
+    """FDM plastic: a slight glow inside, and ridges every layer along the part's own Z."""
+    m = principled(name, colour, .42, Subsurface_Weight=.15, Subsurface_Scale=.05, Specular_IOR_Level=.45, **inputs)
+    t, link = m.node_tree, m.node_tree.links.new
+    coords, split = node(m, 'ShaderNodeTexCoord'), node(m, 'ShaderNodeSeparateXYZ')
+    phase = node(m, 'ShaderNodeMath', operation='MULTIPLY')
+    phase.inputs[1].default_value = 2 * math.pi / (layer * CM)
+    wave, bump = node(m, 'ShaderNodeMath', operation='SINE'), node(m, 'ShaderNodeBump')
+    bump.inputs['Strength'].default_value = .35
+    bump.inputs['Distance'].default_value = .02 * CM
+    link(coords.outputs['Object'], split.inputs[0])
+    link(split.outputs['Z'], phase.inputs[0])
+    link(phase.outputs[0], wave.inputs[0])
+    link(wave.outputs[0], bump.inputs['Height'])
+    link(bump.outputs[0], t.nodes['Principled BSDF'].inputs['Normal'])
+    return m
+
+def soldermask(name, colour):
+    """Glossy lacquer. The bevel softens the step where it runs over a track."""
+    m = principled(name, colour, .33, Coat_Weight=.35, Coat_Roughness=.12)
+    bevel = node(m, 'ShaderNodeBevel', samples=6)
+    bevel.inputs['Radius'].default_value = .03 * CM
+    m.node_tree.links.new(bevel.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Normal'])
+    return m
+
+def lit(m, share):
+    """Red light, scaled by each LED's "level" property and by the shot's "glow" property."""
+    m.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (1, .022, .010, 1)
+    info, shot = node(m, 'ShaderNodeAttribute', attribute_type='OBJECT', attribute_name='level'), node(m, 'ShaderNodeAttribute', attribute_type='VIEW_LAYER', attribute_name='glow')
+    mix = node(m, 'ShaderNodeMath', operation='MULTIPLY')
+    link = m.node_tree.links.new
+    link(info.outputs['Fac'], mix.inputs[0])
+    link(shot.outputs['Fac'], mix.inputs[1])
+    scale = node(m, 'ShaderNodeMath', operation='MULTIPLY')
+    scale.inputs[1].default_value = share
+    link(mix.outputs[0], scale.inputs[0])
+    link(scale.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'])
+    return m
+
+GOLD, STEEL, NICKEL = (1., .72, .34), (.62, .61, .59), (.70, .68, .64)
+MATERIALS = dict(
+    mask=soldermask('Solder mask, black', (.008, .009, .010)),
+    mask_copper=soldermask('Solder mask over copper', (.018, .017, .016)),
+    laminate=principled('FR4 edge', (.30, .25, .13), .7),
+    finish=principled('Gold pad finish', (1., .70, .30), .28, 1.),
+    silk=principled('Silkscreen', (.82, .82, .80), .6),
+    case_lid=printed('PLA blue', (.02, .13, .62)),
+    case_tray=printed('PLA magenta', (.58, .012, .13)),
+    hoop=printed('PLA white', (.78, .77, .74)),
+    tool_base=printed('PLA charcoal', (.035, .038, .045)),
+    tool_top=printed('PLA orange', (.85, .20, .02)),
+    cover=principled('Frosted resin', (.93, .93, .92), .38, Transmission_Weight=.75, IOR=1.5,
+                     Subsurface_Weight=.2, Subsurface_Scale=.1),
+    wire=principled('Gold plate', GOLD, .16, 1.),
+    cell=principled('Cell, stainless', STEEL, .27, 1.),
+    holder=principled('Holder, tinned steel', NICKEL, .22, 1.),
+    magnet=principled('Magnet, nickel', NICKEL, .12, 1.),
+    rod=principled('Display rod', (.30, .31, .33), .3, 1.),
+    die=lit(principled('LED die', (.5, .02, .02), .4), 4),
+    # The epoxy scatters, so a lit LED glows across its whole lens and not just at the die.
+    led_lens=lit(principled('LED epoxy', (.95, .93, .88), .22, Transmission_Weight=.8, IOR=1.52), 1),
+    led_body=principled('LED body', (.80, .78, .70), .5),
+    solder=principled('Tin', (.72, .72, .74), .3, 1.),
+    epoxy=principled('Chip epoxy', (.016, .016, .018), .55),
+    lid=principled('Microphone lid', (.45, .45, .47), .3, 1.),
+    mark=principled('Chip marking', (.6, .6, .6), .6),
+    ceramic=principled('Capacitor ceramic', (.36, .22, .12), .5),
+)
+PART_MATERIAL = dict(caseTop='case_lid', caseBottom='case_tray', earringHoop='hoop', cover='cover', alignBase='tool_base',
+                     alignTop='tool_top', cell='cell', magnet5='magnet', magnet2='magnet', earwire='wire', lever='wire', rivet='wire')
+
+# ---------------------------------------------------------------- meshes
+
+def import_glb(path):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    return [o for o in bpy.data.objects if o not in before]
+
+def part_mesh(name):
+    """One mesh per part, in the part's own axes and in centimetres."""
+    objects = import_glb(DATA / f'parts/{name}.glb')
+    (source,) = [o for o in objects if o.type == 'MESH']
+    mesh = source.data
+    mesh.transform(Matrix.Scale(100, 4) @ source.matrix_world)
+    mesh.name = name
+    mesh.materials.clear()
+    mesh.materials.append(MATERIALS[PART_MATERIAL[name]])
+    for o in objects: bpy.data.objects.remove(o)
+    return mesh
+
+def round_rim(mesh, radius):
+    """KiCad writes the board outline as about 30 straight edges. Split them and put them back on the circle."""
+    b = bmesh.new()
+    b.from_mesh(mesh)
+    for v in b.verts:       # some points sit part way along a straight edge, up to 0.07 mm inside the circle
+        if v.co.xy.length > radius - .008: v.co.xy = v.co.xy.normalized() * radius
+    on = lambda v: abs(v.co.xy.length - radius) < 1e-5
+    edges = [e for e in b.edges if all(map(on, e.verts)) and e.calc_length() < .5 and abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-5]
+    made = bmesh.ops.subdivide_edges(b, edges=edges, cuts=15)['geom_inner']
+    for v in made:
+        if isinstance(v, bmesh.types.BMVert): v.co.xy = v.co.xy.normalized() * radius
+    b.to_mesh(mesh)
+    b.free()
+    if 'custom_normal' in mesh.attributes: mesh.attributes.remove(mesh.attributes['custom_normal'])
+
+def colour_of(material):
+    return material.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:]
+
+def board_collection():
+    """The KiCad board, with its mask draped over the copper instead of floating above it."""
+    board = bpy.data.collections.new('KiCad board')
+    objects = import_glb(DATA / 'board.glb')
+    bpy.context.view_layer.update()
+    world = {o: Matrix.Scale(100, 4) @ o.matrix_world for o in objects}
+    owner = {}
+    for o in objects:
+        p = o
+        while p.parent and p.parent.parent: p = p.parent
+        owner[o] = p.name
+    meshes = [o for o in objects if o.type == 'MESH']
+    layers = {}
+    for o in meshes:
+        if not o.parent or not o.parent.parent:     # the board's own layers, told apart by height and place in the file
+            layers[int(o.name.split(':')[-1].rstrip(']'))] = o
+    keys = ['copper', 'pads', 'vias', 'silk_top', 'silk_bottom', 'mask_top', 'mask_bottom', 'body']
+    layer = dict(zip(keys, [layers[k] for k in sorted(layers)]))
+    if len(layers) != len(keys): raise SystemExit(f'KiCad wrote {len(layers)} board layers, not {len(keys)}; check the export options')
+    trees = {}
+    for side in ['mask_top', 'mask_bottom']:
+        o = layer[side]
+        trees[side] = BVHTree.FromPolygons([world[o] @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])
+
+    def covered(point, up):
+        tree = trees['mask_top' if up else 'mask_bottom']
+        return tree.ray_cast(Vector((point.x, point.y, 1 if up else -1)), Vector((0, 0, -1 if up else 1)))[0] is not None
+
+    for key, o in layer.items():
+        if key.startswith('mask'): continue
+        mesh = o.data.copy()
+        mesh.transform(world[o])
+        mesh.name = f'board {key}'
+        mesh.materials.clear()
+        if key.startswith('silk'):
+            mesh.materials.append(MATERIALS['silk'])
+            mesh.transform(Matrix.Translation((0, 0, -.0026 if key == 'silk_top' else .0026)))
+        elif key == 'body':
+            round_rim(mesh, 12 * CM)
+            for m in ['mask', 'laminate']: mesh.materials.append(MATERIALS[m])
+            for p in mesh.polygons: p.material_index = 0 if abs(p.normal.z) > .5 else 1
+        else:
+            for m in ['mask_copper', 'finish']: mesh.materials.append(MATERIALS[m])
+            for p in mesh.polygons:
+                side = p.center.z > .0355
+                p.material_index = 0 if key == 'copper' or covered(p.center, side) else 1
+        board.objects.link(bpy.data.objects.new(f'board {key}', mesh))
+
+    cache = {}
+    for o in meshes:
+        if o in layer.values(): continue
+        ref = owner[o]
+        if o.data not in cache:
+            mesh = cache[o.data] = o.data.copy()
+            top = [max((mesh.vertices[v].co.y for p in mesh.polygons if p.material_index == i for v in p.vertices), default=-1)
+                   for i in range(len(mesh.materials))]
+            if ref.startswith('D'):     # lift the lens 5 um off the body; faces in the same plane render as blotches
+                lens = {v for p in mesh.polygons if top[p.material_index] == max(top) for v in p.vertices}
+                low = min(mesh.vertices[v].co.y for v in lens)
+                for v in lens:
+                    if mesh.vertices[v].co.y < low + 1e-6: mesh.vertices[v].co.y += 5e-6
+            for i, slot in enumerate(list(mesh.materials)):
+                r, g, b, a = colour_of(slot)
+                if ref.startswith('D'):
+                    key = 'led_lens' if top[i] == max(top) else 'die' if r > .6 and g < .1 else 'led_body' if r > .5 else 'mark'
+                elif ref.startswith('BT'): key = 'holder'
+                elif o.name.startswith('housing'): key = 'lid'
+                elif 'port_' in o.name: key = 'finish' if 'ring' in o.name else 'epoxy'
+                elif max(r, g, b) < .12: key = 'epoxy'
+                elif 'pin1' in o.name or min(r, g, b) > .95: key = 'mark' if 'pin1' in o.name else 'solder'
+                elif ref.startswith('C') and r - b > .1: key = 'ceramic'
+                elif r - b > .2: key = 'finish'
+                elif min(r, g, b) > .35: key = 'solder'
+                else: key = 'epoxy'
+                mesh.materials[i] = MATERIALS[key]
+        n = bpy.data.objects.new(f'{ref} {o.name.split(".")[0]}', cache[o.data])
+        n.matrix_world = world[o]
+        if ref.startswith('D'):
+            # A comet: brightest at the lowest LED, with its tail trailing round the ring.
+            p = world[o].translation
+            behind = (math.atan2(p.y, p.x) + math.pi / 2 - .12) % (2 * math.pi)
+            n['level'] = math.exp(-behind / .95) + .004
+        board.objects.link(n)
+    for o in objects: bpy.data.objects.remove(o)
+    return board
+
+MESHES = {name: part_mesh(name) for name in PART_MATERIAL}
+BOARD = board_collection()
+
+# ---------------------------------------------------------------- scenes
+
+def add(scene, assembly, root=Matrix(), move={}, turn={}, skip=()):
+    """Put an assembly in a scene. `move` shifts parts in the assembly's own axes, in mm, for exploded views."""
+    seen, made = {}, []
+    for p in PLACEMENTS:
+        if p['assembly'] != assembly: continue
+        name = p['part']
+        seen[name] = seen.get(name, 0) + 1
+        if name in skip or f'{name}:{seen[name]}' in skip: continue
+        m = Matrix(p['matrix'])
+        offset = move.get(f'{name}:{seen[name]}', move.get(name, (0, 0, 0)))
+        m = Matrix.Translation(offset) @ turn.get(f'{name}:{seen[name]}', turn.get(name, Matrix())) @ m
+        m.translation *= CM
+        if name == 'board':
+            o = bpy.data.objects.new(f'{assembly} board', None)
+            o.instance_type, o.instance_collection = 'COLLECTION', BOARD
+            o.empty_display_size = .2
+        else:
+            o = bpy.data.objects.new(f'{assembly} {name}', MESHES[name])
+        o.matrix_world = root @ m
+        scene.collection.objects.link(o)
+        made.append(o)
+    return made
+
+def aim(o, target):
+    o.rotation_euler = (Vector(target) - o.location).to_track_quat('-Z', 'Y').to_euler()
+
+def area(scene, name, at, target, size, power, colour=(1, 1, 1)):
+    light = bpy.data.lights.new(name, 'AREA')
+    light.shape, light.size, light.size_y, light.energy, light.color = 'RECTANGLE', *size, power, colour
+    o = bpy.data.objects.new(name, light)
+    o.location = at
+    aim(o, target)
+    scene.collection.objects.link(o)
+    return o
+
+def world():
+    w = bpy.data.worlds.get('Studio')
+    if w: return w
+    w = bpy.data.worlds.new('Studio')
+    w.use_nodes = True
+    path = Path(bpy.utils.resource_path('LOCAL')) / 'datafiles/studiolights/world/studio.exr'
+    tex = w.node_tree.nodes.new('ShaderNodeTexEnvironment')
+    tex.image = bpy.data.images.load(str(path))
+    tex.image.pack()
+    back = w.node_tree.nodes['Background']
+    back.inputs['Strength'].default_value = .4
+    w.node_tree.links.new(tex.outputs[0], back.inputs[0])
+    return w
+
+def backdrop(scene, floor, colour, depth=14, vertical=True):
+    """A seamless paper sweep: floor at height `floor`, curving up behind the subject."""
+    r, pts = 8, [(-60, floor)]
+    pts += [(depth - r + r * math.sin(a), floor + r - r * math.cos(a)) for a in [i * math.pi / 48 for i in range(25)]] if vertical else [(60, floor)]
+    if vertical: pts.append((depth, floor + 60))
+    verts = [(x, y, z) for x in (-80, 80) for y, z in pts]
+    n = len(pts)
+    mesh = bpy.data.meshes.new('Backdrop')
+    mesh.from_pydata(verts, [], [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)])
+    for p in mesh.polygons: p.use_smooth = True
+    mesh.materials.append(principled(f'Paper {scene.name}', colour, .75))
+    o = bpy.data.objects.new('Backdrop', mesh)
+    scene.collection.objects.link(o)
+
+def shot(name, at, target, lens=85, size=(2000, 1500), fstop=None, glow=0., exposure=0.):
+    scene = bpy.data.scenes.new(name)
+    scene.unit_settings.scale_length = .01
+    scene.unit_settings.length_unit = 'MILLIMETERS'
+    scene.world = world()
+    cam = bpy.data.cameras.new(name)
+    cam.lens, cam.clip_end = lens, 500
+    o = bpy.data.objects.new(f'Camera {name}', cam)
+    o.location = at
+    aim(o, target)
+    if fstop:
+        cam.dof.use_dof, cam.dof.aperture_fstop = True, fstop
+        cam.dof.focus_distance = (Vector(target) - Vector(at)).length
+    scene.collection.objects.link(o)
+    scene.camera = o
+    scene['glow'] = glow
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 64 if DRAFT else 256
+    scene.cycles.use_denoising = True
+    scene.cycles.max_bounces, scene.cycles.transmission_bounces = 14, 12
+    scene.cycles.sample_clamp_indirect = 8
+    scene.render.resolution_x, scene.render.resolution_y = size
+    scene.render.resolution_percentage = 45 if DRAFT else 100
+    scene.render.image_settings.file_format = 'JPEG'
+    scene.render.image_settings.quality = 92
+    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.view_settings.exposure = exposure
+    return scene
+
+def softboxes(scene, target=(0, 0, 0), level=1.):
+    t = Vector(target)
+    area(scene, 'Key softbox', t + Vector((-9, -11, 12)), t, (9, 9), 2300 * level, (1, .97, .93))
+    area(scene, 'Fill card', t + Vector((13, -9, 3)), t, (10, 12), 420 * level, (.90, .95, 1))
+    area(scene, 'Rim strip', t + Vector((7, 9, 10)), t, (2.5, 12), 1300 * level)
+
+UPRIGHT = Matrix.Rotation(math.pi / 2, 4, 'X')      # an assembly's Y is up when worn; its LEDs then face -Y
+
+def spin(degrees, at=(0, 0, 0)):
+    return Matrix.Translation(at) @ Matrix.Rotation(math.radians(degrees), 4, 'Z') @ UPRIGHT
+
+def rod(scene, height, depth=0):
+    """The bar the earrings hang from, through the top of the wire loop."""
+    mesh = bpy.data.meshes.get('Rod')
+    if not mesh:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=.07, depth=60)
+        mesh = bpy.context.object.data
+        mesh.name = 'Rod'
+        bpy.data.objects.remove(bpy.context.object)
+        mesh.materials.append(MATERIALS['rod'])
+        for p in mesh.polygons: p.use_smooth = len(p.vertices) == 4
+    o = bpy.data.objects.new('Rod', mesh)
+    o.matrix_world = Matrix.Translation((0, depth, height)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+    scene.collection.objects.link(o)
+
+def earring_front():
+    s = shot('earring-front', (-3.4, -15.5, 1.5), (0, 0, .85), 92, (1500, 1900), 8, glow=7)
+    add(s, 'earring-hoop', spin(0))
+    rod(s, 3.0)
+    backdrop(s, -14, (.045, .05, .06), 16)
+    softboxes(s, (0, 0, .7), .3)
+
+def earring_pair():
+    s = shot('earring-front-and-back', (0, -20, 1.2), (0, 0, .85), 96, (2000, 1500), 11)
+    add(s, 'earring-hoop', spin(-18, (-1.75, 0, 0)))
+    add(s, 'earring-hoop', spin(205, (1.75, 0, 0)))
+    backdrop(s, -14, (.52, .50, .47), 12)
+    softboxes(s, (0, 0, .6))
+
+def earring_cover():
+    s = shot('earring-cover', (-5.5, -15, 3.2), (0, 0, .85), 90, (1500, 1900), 11, glow=14)
+    add(s, 'earring-cover', spin(0))
+    backdrop(s, -14, (.10, .11, .13), 14)
+    softboxes(s, (0, 0, .7), .28)
+
+def cover_inside():
+    s = shot('cover-inside', (-2.5, -9.5, 13.5), (0, -.12, .2), 145, (2000, 1500))
+    # Face down with the eye towards the camera, which shows the walls of the microphone notch.
+    add(s, 'earring-cover', Matrix.Translation((0, 0, .38)) @ Matrix.Rotation(math.pi, 4, 'X'), skip=('board', 'cell', 'earwire', 'lever', 'rivet'))
+    backdrop(s, 0, (.10, .11, .13), vertical=False)
+    softboxes(s, (0, 0, .2), .45)
+    area(s, 'Raking strip', (-9, 3, 3), (0, 0, .2), (1, 5), 900)
+
+def exploded():
+    s = shot('earring-exploded', (-12.5, -13.5, 6.0), (0, -.1, 1.12), 78, (2000, 1500))
+    add(s, 'earring-hoop', spin(0), move=dict(earringHoop=(0, 0, 14), cell=(0, 0, -15), earwire=(0, 9, 14), lever=(0, 9, 14), rivet=(0, 9, 14)))
+    backdrop(s, -14, (.50, .50, .50), 16)
+    softboxes(s, (0, 0, .4))
+
+def case_open():
+    s = shot('case-open', (-9.5, -15.5, 14.5), (-.1, .1, .5), 72, (2000, 1500), 11)
+    tray = Matrix.Translation((-2.5, 0, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z')
+    # The lid and its magnets lie on their back beside the tray. The lid-side ones are placed second and fourth.
+    lid = ('magnet5:2', 'magnet5:4', 'magnet2', 'caseTop')
+    add(s, 'storage-case', tray, skip=lid)
+    over = Matrix.Translation((2.9, .4, 1.64)) @ Matrix.Rotation(math.radians(-10), 4, 'Z') @ Matrix.Rotation(math.pi, 4, 'Y')
+    add(s, 'storage-case', over, skip=('caseBottom', 'magnet5:1', 'magnet5:3', 'board', 'earringHoop', 'cell', 'earwire', 'lever', 'rivet'))
+    backdrop(s, 0, (.55, .52, .47), 26)
+    softboxes(s, (0, 0, .8), .85)
+
+def tool():
+    s = shot('alignment-tool', (-10.5, -14.5, 9.5), (0, 0, 1.45), 82, (1700, 1700))
+    add(s, 'alignment-tool', Matrix.Translation((0, 0, .67)), move=dict(board=(0, 0, 10), earringHoop=(0, 0, 5), alignTop=(0, 0, 20)))
+    backdrop(s, 0, (.55, .55, .54), vertical=False)
+    softboxes(s, (0, 0, 1.2), .85)
+
+def board_shot(name, flip):
+    s = shot(name, (0, -3.2, 13), (0, 0, 0), 150, (1800, 1800))
+    add(s, 'earring-hoop', Matrix.Rotation(math.pi if flip else 0, 4, 'Y'), skip=('earringHoop', 'cell', 'earwire', 'lever', 'rivet'))
+    backdrop(s, -.46 if not flip else -.21, (.60, .60, .59), vertical=False)
+    softboxes(s, (0, 0, 0), .75)
+    area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
+
+SHOTS = {'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-inside': cover_inside,
+         'earring-exploded': exploded, 'case-open': case_open, 'alignment-tool': tool,
+         'board-front': lambda: board_shot('board-front', False), 'board-back': lambda: board_shot('board-back', True)}
+
+first = bpy.context.scene
+for make in SHOTS.values(): make()
+bpy.context.window.scene = bpy.data.scenes['earring-front']
+bpy.data.scenes.remove(first)
+bpy.data.orphans_purge(do_recursive=True)
+BOARD.use_fake_user = True
+
+prefs = bpy.context.preferences.addons['cycles'].preferences
+for kind in ['METAL', 'OPTIX', 'CUDA', 'HIP']:
+    try: prefs.compute_device_type = kind
+    except TypeError: continue
+    prefs.get_devices()
+    for d in prefs.devices: d.use = d.type == kind
+    for s in bpy.data.scenes: s.cycles.device = 'GPU'
+    break
+
+if not DRAFT: bpy.ops.wm.save_as_mainfile(filepath=str(HERE / 'halo-90.blend'), compress=True)
+if '--build-only' not in ARGS:
+    out = DATA / 'draft' if DRAFT else HERE / 'images'
+    for name in [a for a in ARGS if not a.startswith('-')] or SHOTS:
+        s = bpy.data.scenes[name]
+        s.render.filepath = str(out / f'{name}.jpg')
+        bpy.ops.render.render(write_still=True, scene=name)
+        print('rendered', name, flush=True)

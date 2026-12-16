@@ -32,7 +32,7 @@ DATA;
 #21 = DIRECTION('',(0.,0.,1.));
 #22 = DIRECTION('',(1.,0.,-0.));
 #23 = AXIS2_PLACEMENT_3D('',#24,#25,#26);
-#24 = CARTESIAN_POINT('',(0.,0.,0.));
+#24 = CARTESIAN_POINT('',(0.,2.1,0.));
 #25 = DIRECTION('',(0.,0.,1.));
 #26 = DIRECTION('',(1.,0.,-0.));
 #27 = ( GEOMETRIC_REPRESENTATION_CONTEXT(3) 

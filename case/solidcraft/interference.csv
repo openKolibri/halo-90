@@ -1,0 +1,6 @@
+assembly,part,against,overlaps,volume_mm3
+storage-case,cell,board/BAT-HLD-001,2,6.3616
+earring-cover,cell,board/BAT-HLD-001,1,3.1808
+earring-hoop,cell,board/BAT-HLD-001,1,3.1808
+storage-case,caseBottom,board/BAT-HLD-001,2,0.5244
+earring-hoop,earringHoop,earwire,1,0.0018
