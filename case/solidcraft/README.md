@@ -121,3 +121,15 @@ Two other overlaps are expected. The battery sits 3.18 mm³ into the holder's sp
 ## Component models changed for this
 
 The light sensor (`ALS-PT19`) has its own model now, drawn from the datasheet; it used to be shown as a resistor. The KiCad 3D models of the microphone (`SPH0641LU4H`) and hall sensor (`HAL2041SO`) were corrected. Their VRML files used the wrong unit and appeared ten times too small. The microphone body was also turned 180° from its pads, and the hall sensor's pin 1 dot was at the wrong corner.
+
+## Sending prints from a Mac
+
+[print-queue.sh](print/print-queue.sh) sets up a print folder. Sliced files put in `~/PrintQueue` are uploaded to a Prusa printer through PrusaLink. They do not start by themselves: clear the bed, then start the file on the printer's screen.
+
+```bash
+cd case/solidcraft/print && ./print-queue.sh on <printer address>
+```
+
+It asks for the PrusaLink password once and keeps it in the macOS Keychain. Each file then moves to `sent` or `failed` inside the folder, with a notification. To try a failed one again, move it back. `status`, `password` and `off` do what they say. The Mac must be awake and on the printer's network.
+
+[send.sh](print/send.sh) uploads one file and starts it straight away, with the same password.
