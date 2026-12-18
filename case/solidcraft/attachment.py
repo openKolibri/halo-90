@@ -3,6 +3,7 @@
     python3 attachment.py          build them all and lay them out on print/attachment-test.3mf and attachment-test-2.3mf
     python3 attachment.py 5 9      build only these; no plate is written
     python3 attachment.py second   build the second set, 14 to 21, and its plate
+    python3 attachment.py case     build 22 to 29, the second set made to fit the storage case, and its plate
 
 Every holder is a band two lines (0.9 mm) wide around the 24 mm board with one loop. Printed flat on its back.
 A numbered tag hangs on each by a thin neck and snaps off.
@@ -50,11 +51,16 @@ SECOND = {
     21: dict(name='Glue ring', room=.10, ledge=1.0),
 }
 for test in SECOND.values(): test.update(second=True, loop=.85)      # small holes came out about 0.5 mm narrower
-TESTS |= SECOND
+# The same eight with the loop where the hoop has its eye, so that they fit the storage case with the earwire on.
+# Nearer in, the earwire misses its slot in the case. The loop and its neck are cut to the pocket the case has for the
+# hoop's eye, which is 3.2 mm wide, walled on one side and open to the earwire's slot on the other: the loop is
+# 0.25 mm off centre towards the slot, with 0.15 mm or more of room all round.
+CASE = {n + 8: dict(t, name=t['name'] + ', fits the case', case=True, loop=.8) for n, t in SECOND.items()}
+TESTS |= SECOND | CASE
 SLOT = 3.3                      # half the width of a slot: the solder pad's, and 0.1 mm
 SEGMENTS = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
 
-def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, loop=SMALL, second=False, squeeze=0, stub=False):
+def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, loop=SMALL, second=False, squeeze=0, stub=False, case=False):
     seat = R + room
     out = max(seat, R if second else 0) + BAND
     first = not second
@@ -66,12 +72,14 @@ def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, l
     for a in (0, 180) if first else (): sector(f'Tab bow {a}', R - .5, out + .3, BACK, top, a, 48, 'join')
     if first: sector('Stub bow', R - .5, out + .45, BACK, top, 270, 24, 'join')
     # The loop, as close to the board as the upper stub allows, on a neck as wide as the loop.
-    d = seat + (.45 if first or stub else .1) + .85 + loop
-    w = loop + WALL
-    poly('Neck', [[-w - 1.1, seat + .4], [-w - .55, out + .1], [-w, d - .1], [w, d - .1], [w + .55, out + .1], [w + 1.1, seat + .4]], BACK, TALL, 'join')
+    d = 16.05 if case else seat + (.45 if first or stub else .1) + .85 + loop
+    wall, lx = (.8, .25) if case else (WALL, 0)
+    w = loop + wall
+    if case: poly('Neck', [[-2.9, seat + .4], [-2.25, 13.3], [-1.45, 15], [-1.1, d], [1.1, d], [1.45, 15], [2.25, 13.3], [2.9, seat + .4]], BACK, TALL, 'join')
+    else: poly('Neck', [[-w - 1.1, seat + .4], [-w - .55, out + .1], [-w, d - .1], [w, d - .1], [w + .55, out + .1], [w + 1.1, seat + .4]], BACK, TALL, 'join')
     zt, c = BACK + TALL, .1
-    turned('Loop', [[loop - .2, BACK], [loop + WALL - c, BACK], [loop + WALL, BACK + c], [loop + WALL, zt - c], [loop + WALL - c, zt], [loop - .2, zt]], y=d, op='join')
-    turned('Loop bore', [[0, BACK - 1], [loop + c, BACK - 1], [loop + c, BACK], [loop, BACK + c], [loop, zt - c], [loop + c, zt], [loop + c, zt + 1], [0, zt + 1]], y=d)
+    turned('Loop', [[loop - .2, BACK], [w - c, BACK], [w, BACK + c], [w, zt - c], [w - c, zt], [loop - .2, zt]], x=lx, y=d, op='join')
+    turned('Loop bore', [[0, BACK - 1], [loop + c, BACK - 1], [loop + c, BACK], [loop, BACK + c], [loop, zt - c], [loop + c, zt], [loop + c, zt + 1], [0, zt + 1]], x=lx, y=d)
     # Where the board goes. A lip leans over its front edge at 45 degrees and has a lead-in above.
     if lip:
         edge_r = R - lip
@@ -125,9 +133,10 @@ def make(number):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    second = sys.argv[1:] == ['second']
-    chosen = list(SECOND) if second else [int(a) for a in sys.argv[1:]]
+    second, case = sys.argv[1:] == ['second'], sys.argv[1:] == ['case']
+    chosen = list(SECOND) if second else list(CASE) if case else [int(a) for a in sys.argv[1:]]
     for n in chosen or TESTS: make(n)
     titles = {n: f'{n} {t["name"]}' for n, t in TESTS.items()}
     if not chosen: plate.lay_out([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13]], OUT, ROOT / 'print/attachment-test.3mf', titles)
     if second or not chosen: plate.lay_out([[14, 15, 16, 17], [18, 19, 20, 21]], OUT, ROOT / 'print/attachment-test-2.3mf', titles)
+    if case or not chosen: plate.lay_out([[22, 23, 24, 25], [26, 27, 28, 29]], OUT, ROOT / 'print/attachment-case.3mf', titles)

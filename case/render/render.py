@@ -617,6 +617,187 @@ def attachment(name='attachment-test', rows=(range(1, 6), range(6, 11), range(11
 
 def attachment_second(): attachment('attachment-test-2', (range(14, 18), range(18, 22)), 2.1)
 
+def attachment_case_plate(): attachment('attachment-case-plate', (range(22, 26), range(26, 30)), 2.1)
+
+def worn_ring(number):
+    """A numbered holder as worn: its tag snapped off, in the hoop's axes."""
+    name = f'Holder {number}, worn'
+    if name in bpy.data.meshes: return bpy.data.meshes[name]
+    path = DATA / f'attachment/{number}.stl'
+    if not path.exists(): return MESHES['earringHoop']
+    before = set(bpy.data.objects)
+    bpy.ops.wm.stl_import(filepath=str(path))
+    (o,) = set(bpy.data.objects) - before
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=30, depth=10)
+    cutter = bpy.context.object
+    b = bmesh.new()                                  # the tag's sector, outside the band
+    ring = [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for r, a in [(12.95, 104), (30, 104), (30, 127), (30, 150), (12.95, 150), (12.95, 127)]]
+    low, high = [b.verts.new((x, y, -5)) for x, y in ring], [b.verts.new((x, y, 5)) for x, y in ring]
+    b.faces.new(low[::-1]); b.faces.new(high)
+    for i in range(6): b.faces.new((low[i], low[(i + 1) % 6], high[(i + 1) % 6], high[i]))
+    b.to_mesh(cutter.data); b.free()
+    cut = o.modifiers.new('Tag off', 'BOOLEAN')
+    cut.operation, cut.object, cut.solver = 'DIFFERENCE', cutter, 'EXACT'
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier=cut.name)
+    bpy.data.objects.remove(cutter)
+    mesh = o.data
+    bpy.data.objects.remove(o)
+    mesh.transform(Matrix.Translation((0, 0, -.4)))       # the STL lies on its back at z = 0
+    mesh.set_sharp_from_angle(angle=math.radians(28))
+    mesh.transform(Matrix.Scale(CM, 4))
+    mesh.name = name
+    mesh.materials.clear()
+    mesh.materials.append(MATERIALS['hoop'])
+    MESHES[name] = mesh
+    return mesh
+
+def attachment_case():
+    """Two of the holders made to fit the storage case, with their earwires on, in the open tray."""
+    s = shot('attachment-case', (-6.5, -14, 17), (0, 0, .7), 70, (2000, 1500), 12, glow=2)
+    swap = dict(earringHoop=worn_ring(23).name)
+    # Lower than the hoop by 0.2 mm, and the earwire follows the loop.
+    move = {'earringHoop': (0, 0, -.2), 'board': (0, 0, -.2), 'cell': (0, 0, -.2)}
+    for k, sign in ((1, 1), (2, -1)):
+        for part in ('earwire', 'lever', 'rivet'): move[f'{part}:{k}'] = (-.16 * sign, .346 * sign, .2)
+    add(s, 'storage-case', Matrix.Rotation(math.radians(8), 4, 'Z'), skip=('magnet5:2', 'magnet5:4', 'magnet2', 'caseTop'), swap=swap, move=move)
+    backdrop(s, 0, (.55, .52, .47), 26)
+    softboxes(s, (0, 0, .8), .85)
+
+# The necklace ideas, in their own axes and mm: x to the right, y up, the LEDs towards +z.
+
+NECKLACE = {}
+
+def necklace_part(name, material='hoop'):
+    """A case made by solidcraft/necklace.py. A plain ring stands in until that has been run."""
+    if name in NECKLACE: return NECKLACE[name]
+    path = DATA / f'necklace/{name}.stl'
+    if not path.exists(): return MESHES['earringHoop']
+    before = set(bpy.data.objects)
+    bpy.ops.wm.stl_import(filepath=str(path))
+    (o,) = set(bpy.data.objects) - before
+    mesh = o.data
+    bpy.data.objects.remove(o)
+    b = bmesh.new()
+    b.from_mesh(mesh)
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4)
+    for f in b.faces: f.smooth = True
+    b.to_mesh(mesh)
+    b.free()
+    mesh.set_sharp_from_angle(angle=math.radians(28))
+    mesh.transform(Matrix.Scale(CM, 4))
+    mesh.name = f'Necklace {name}'
+    mesh.materials.clear()
+    mesh.materials.append(MATERIALS[material])
+    NECKLACE[name] = mesh
+    return mesh
+
+def rising(x, y, z, start, length=75, steep=72):
+    """The right half of a chain: from (x, y) at `start` degrees, bending up towards `steep`."""
+    pts, a = [(x, y, z)], start
+    for _ in range(int(length / .25)):
+        a += (steep - a) * .03
+        x, y = x + .25 * math.cos(math.radians(a)), y + .25 * math.sin(math.radians(a))
+        pts.append((x, y, z))
+    return pts
+
+def mirrored(half): return [(-x, y, z) for x, y, z in reversed(half)] + half
+
+def chain_path(idea):
+    """The lines that the chain follows on each case, where the weight of the case pulls it."""
+    if idea == 'A': return [mirrored([(x / 4, 16.5, -2.6) for x in range(18)] + rising(4.4, 16.5, -2.6, 45))]
+    if idea == 'D': return [mirrored([(x / 4, 18.0, -2.1) for x in range(17)] + rising(4.2, 18.0, -2.1, 45))]
+    if idea == 'B':
+        bend = [(5.85 * math.sin(math.radians(a)), 21 - 5.85 * math.cos(math.radians(a)), -3.3) for a in range(0, 57, 2)]
+        return [mirrored(bend + rising(*bend[-1], 57))]
+    c, d = math.cos(math.radians(50)), math.sin(math.radians(50))
+    half = rising(17.05 * c, 17.05 * d, -2.95, 52)
+    return [half, [(-x, y, z) for x, y, z in half]]
+
+def chain(scene, path, root, balls, metal='wire'):
+    """A 2.4 mm ball chain, or a fine cable chain, along a line of points in mm."""
+    name = 'Ball chain' if balls else 'Cable chain'
+    mesh = bpy.data.meshes.get(name)
+    if not mesh:
+        b = bmesh.new()
+        if balls:
+            bmesh.ops.create_uvsphere(b, u_segments=32, v_segments=16, radius=1.2 * CM)
+            bmesh.ops.create_cone(b, segments=12, radius1=.3 * CM, radius2=.3 * CM, depth=3.3 * CM, matrix=Matrix.Translation((1.65 * CM, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
+        else:                                                   # an oval link, 2.6 x 1.9 mm, of 0.45 mm wire
+            rings = []
+            for i in range(40):
+                t = math.tau * i / 40
+                at, out = Vector((1.08 * math.cos(t), .72 * math.sin(t), 0)), Vector((.72 * math.cos(t), 1.08 * math.sin(t), 0)).normalized()
+                rings.append([b.verts.new((at + .225 * (math.cos(u) * out + math.sin(u) * Vector((0, 0, 1)))) * CM) for u in [math.tau * k / 12 for k in range(12)]])
+            for i in range(40):
+                for k in range(12): b.faces.new((rings[i][k], rings[(i + 1) % 40][k], rings[(i + 1) % 40][(k + 1) % 12], rings[i][(k + 1) % 12]))
+            bmesh.ops.recalc_face_normals(b, faces=b.faces)
+        for f in b.faces: f.smooth = True
+        mesh = bpy.data.meshes.new(name)
+        b.to_mesh(mesh)
+        b.free()
+        mesh.materials.append(MATERIALS[metal])
+    pitch, pts, since, count = 3.3 if balls else 1.75, [Vector(p) for p in path], 0., 0
+    for k in range(len(pts) - 1):
+        if k == 0 or since >= pitch:
+            since = 0. if k == 0 else since - pitch
+            ahead = (pts[min(k + 6, len(pts) - 1)] - pts[k]).normalized()
+            turn = Matrix.Rotation(math.atan2(ahead.y, ahead.x), 4, 'Z')
+            if not balls: turn = turn @ Matrix.Rotation(math.radians(45 if count % 2 else -45), 4, 'X')
+            o = bpy.data.objects.new(name, mesh)
+            o.matrix_world = root @ Matrix.Translation(pts[k] * CM) @ turn
+            scene.collection.objects.link(o)
+            count += 1
+        since += (pts[k + 1] - pts[k]).length
+
+def necklace(scene, idea, root, swing=0, with_chain=True, board=True):
+    """One idea with the board and battery in it. `swing` opens the back of A, in degrees."""
+    def put(mesh, at):
+        o = bpy.data.objects.new(mesh.name, mesh)
+        o.matrix_world = at
+        scene.collection.objects.link(o)
+    if idea == 'A':
+        put(necklace_part('A_frame'), root)
+        hinge = Matrix.Translation((0, -12.3 * CM, -4.3 * CM))
+        put(necklace_part('A_cap', 'ejector'), root @ hinge @ Matrix.Rotation(math.radians(-swing), 4, 'X') @ hinge.inverted())
+    else: put(necklace_part(idea), root)
+    if board: add(scene, 'earring-hoop', root, skip=('earringHoop', 'earwire', 'lever', 'rivet'))
+    if with_chain:
+        for path in chain_path(idea): chain(scene, path, root, idea in 'BC')
+
+def standing_label(scene, text, at, size=.36):
+    label(scene, text, at, size)
+    o = [o for o in scene.collection.objects if o.name.startswith('Label')][-1]
+    o.rotation_euler = (math.pi / 2, 0, 0)
+
+IDEAS = {'A': 'A  Chain lock', 'B': 'B  Drop-in groove', 'C': 'C  Shoulders', 'D': 'D  Teardrop'}
+
+def necklace_ideas():
+    s = shot('necklace-ideas', (0, -34, 1.2), (0, 0, .75), 60, (2600, 1300), glow=5)
+    for i, (idea, text) in enumerate(IDEAS.items()):
+        x = (i - 1.5) * 4.7
+        necklace(s, idea, spin(0, (x, 0, 0)))
+        standing_label(s, text, (x, -.2, -2.35))
+    backdrop(s, -14, (.50, .50, .50), 16)
+    softboxes(s, (0, 0, .4), 1.3)
+
+def necklace_backs():
+    s = shot('necklace-backs', (0, -34, 6), (0, 0, .75), 60, (2600, 1300))
+    for i, (idea, text) in enumerate(IDEAS.items()):
+        x = (i - 1.5) * 4.7
+        necklace(s, idea, spin(180 - 22, (x, 0, 0)))
+        standing_label(s, text, (x, -.6, -2.35))
+    backdrop(s, -14, (.50, .50, .50), 16)
+    softboxes(s, (0, 0, .4), 1.3)
+
+def necklace_lock():
+    """How A opens: the chain is out, and the back swings away from its hook at the bottom."""
+    s = shot('necklace-lock', (-9, -19, 4.5), (0, 0, .3), 78, (2000, 1300))
+    necklace(s, 'A', spin(180 + 38, (-2.4, 0, 0)), swing=38, with_chain=False)
+    necklace(s, 'A', spin(180 + 38, (2.4, 0, 0)))
+    backdrop(s, -14, (.50, .50, .50), 16)
+    softboxes(s, (0, 0, .4), 1.1)
+
 CONCEPTS = {}
 
 def concept(option):
@@ -653,7 +834,7 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
@@ -682,7 +863,7 @@ if '--build-only' not in ARGS:
     for name in [a for a in ARGS if not a.startswith('-')] or SHOTS:
         s = bpy.data.scenes[name]
         # Pictures of ideas sit beside the documents about them.
-        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment')) and not DRAFT else out
+        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment', 'necklace')) and not DRAFT else out
         s.render.filepath = str(folder / f'{name}.jpg')
         bpy.ops.render.render(write_still=True, scene=name)
         print('rendered', name, flush=True)

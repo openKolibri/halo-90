@@ -153,6 +153,10 @@ Snap lips held the board in the first test, but let it spin. A second set grips 
 
 ![The second set of eight holders](./docs/concepts/attachment-test-2.jpg)
 
+The same eight with the loop moved to where the hoop has its eye fit the storage case with their earwires on:
+
+![Two of them in the open storage case](./docs/concepts/attachment-case.jpg)
+
 Fuller designs for earrings, pendants and a necklace:
 
 ![Six printed holders with the board in each](./docs/concepts/wearables.jpg)

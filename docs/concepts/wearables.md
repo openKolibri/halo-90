@@ -77,7 +77,25 @@ In the CAD none of them overlaps the parts, the solder pads or the battery, and 
 
 **Test** 14, 15, 16, then 18, 19, 20, with the battery out. Line the solder tabs up with the slots and press on the board's edge, never on the LEDs. Stop if it needs real force.
 
-The sizes of both sets are in `TESTS` and `SECOND` in [attachment.py](../../case/solidcraft/attachment.py). Run it again after a change.
+### In the storage case
+
+The rings of the second set fit the pockets of the [storage case](../../readme.md#case), but not with an earwire on. Their loop is 2.2 mm nearer the board than the hoop's eye, so the earwire misses its slot and hits the tray and the lid. Without the earwire they fit: the ring sits on the same ledge as the hoop, 0.2 mm lower.
+
+Nos. 22 to 29 are the same eight grips with the loop moved out to where the hoop has its eye. The case's pocket there is 3.2 mm wide, walled on one side and open to the earwire's slot on the other, so the loop is cut to it: a 1.6 mm hole with 0.8 mm walls, 0.25 mm off centre towards the slot, and a neck that narrows along the walls. They keep 0.15 mm of room or more.
+
+![Two of them in the open tray, with their earwires on](attachment-case.jpg)
+
+| Case version | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same grip as | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 |
+
+In the CAD, with the board, battery and leverback in both pockets, the rings touch neither the tray nor the lid. The leverback's far end touches the lid by 0.01 mm³, which is a few hundredths of a millimetre. The tray's support pads cut 0.26 mm³ into each battery holder, as they do with the hoop. The board sits 0.2 mm further from the small magnet in the lid, so check that the earrings still go to sleep in the closed case.
+
+![The eight case versions as they print](attachment-case-plate.jpg)
+
+**Print** [attachment-case-pla.bgcode](../../case/solidcraft/print/attachment-case-pla.bgcode) on the CORE One with the high-flow 0.4 mm nozzle: 6 minutes, 2 g of PLA, no brim. For another printer, slice [attachment-case.3mf](../../case/solidcraft/print/attachment-case.3mf). Once a grip has been chosen, only its case version is needed.
+
+The sizes of all three sets are in `TESTS`, `SECOND` and `CASE` in [attachment.py](../../case/solidcraft/attachment.py). Run it again after a change.
 
 ## Fuller holders
 
