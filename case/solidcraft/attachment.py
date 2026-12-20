@@ -4,6 +4,8 @@
     python3 attachment.py 5 9      build only these; no plate is written
     python3 attachment.py second   build the second set, 14 to 21, and its plate
     python3 attachment.py case     build 22 to 29, the second set made to fit the storage case, and its plate
+    python3 attachment.py 30       the necklace version: the grip of 15 with a tunnel for the chain across the top
+    python3 attachment.py wear     the ones to wear, with the grip of 15: a pair of 23 and a 30, on print/wear-15.3mf
 
 Every holder is a band two lines (0.9 mm) wide around the 24 mm board with one loop. Printed flat on its back.
 A numbered tag hangs on each by a thin neck and snaps off.
@@ -12,7 +14,7 @@ import json, math, subprocess, sys, tempfile
 from pathlib import Path
 sys.dont_write_bytecode = True
 import build, plate
-from build import cyl, box, poly, turned, cmd, edge
+from build import cyl, box, poly, turned, cmd, edge, sketch, line, finish, primitive
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'generated/attachment'
@@ -56,11 +58,14 @@ for test in SECOND.values(): test.update(second=True, loop=.85)      # small hol
 # hoop's eye, which is 3.2 mm wide, walled on one side and open to the earwire's slot on the other: the loop is
 # 0.25 mm off centre towards the slot, with 0.15 mm or more of room all round.
 CASE = {n + 8: dict(t, name=t['name'] + ', fits the case', case=True, loop=.8) for n, t in SECOND.items()}
-TESTS |= SECOND | CASE
+# For a necklace: the grip of 15, and instead of the loop a tunnel across the top. The chain runs straight through
+# it, resting on the outside of the ring, and leaves at both ends. Sized for a fine cable chain.
+NECKLACE = {30: dict(SECOND[15], name='Necklace, chain along the top', chain=True)}
+TESTS |= SECOND | CASE | NECKLACE
 SLOT = 3.3                      # half the width of a slot: the solder pad's, and 0.1 mm
 SEGMENTS = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
 
-def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, loop=SMALL, second=False, squeeze=0, stub=False, case=False):
+def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, loop=SMALL, second=False, squeeze=0, stub=False, case=False, chain=False):
     seat = R + room
     out = max(seat, R if second else 0) + BAND
     first = not second
@@ -75,11 +80,12 @@ def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, l
     d = 16.05 if case else seat + (.45 if first or stub else .1) + .85 + loop
     wall, lx = (.8, .25) if case else (WALL, 0)
     w = loop + wall
-    if case: poly('Neck', [[-2.9, seat + .4], [-2.25, 13.3], [-1.45, 15], [-1.1, d], [1.1, d], [1.45, 15], [2.25, 13.3], [2.9, seat + .4]], BACK, TALL, 'join')
+    if chain: crown(out)
+    elif case: poly('Neck', [[-2.9, seat + .4], [-2.25, 13.3], [-1.45, 15], [-1.1, d], [1.1, d], [1.45, 15], [2.25, 13.3], [2.9, seat + .4]], BACK, TALL, 'join')
     else: poly('Neck', [[-w - 1.1, seat + .4], [-w - .55, out + .1], [-w, d - .1], [w, d - .1], [w + .55, out + .1], [w + 1.1, seat + .4]], BACK, TALL, 'join')
     zt, c = BACK + TALL, .1
-    turned('Loop', [[loop - .2, BACK], [w - c, BACK], [w, BACK + c], [w, zt - c], [w - c, zt], [loop - .2, zt]], x=lx, y=d, op='join')
-    turned('Loop bore', [[0, BACK - 1], [loop + c, BACK - 1], [loop + c, BACK], [loop, BACK + c], [loop, zt - c], [loop + c, zt], [loop + c, zt + 1], [0, zt + 1]], x=lx, y=d)
+    if not chain: turned('Loop', [[loop - .2, BACK], [w - c, BACK], [w, BACK + c], [w, zt - c], [w - c, zt], [loop - .2, zt]], x=lx, y=d, op='join')
+    if not chain: turned('Loop bore', [[0, BACK - 1], [loop + c, BACK - 1], [loop + c, BACK], [loop, BACK + c], [loop, zt - c], [loop + c, zt], [loop + c, zt + 1], [0, zt + 1]], x=lx, y=d)
     # Where the board goes. A lip leans over its front edge at 45 degrees and has a lead-in above.
     if lip:
         edge_r = R - lip
@@ -105,6 +111,7 @@ def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, l
         for s in (1, -1):
             a = math.radians(90 + s * reach)
             cyl(f'End {s}', BAND / 2, BACK, top - BACK, 'join', x=round((seat + BAND / 2) * math.cos(a), 4), y=round((seat + BAND / 2) * math.sin(a), 4))
+    if chain: return
     # The tag: snaps off at its neck.
     a = math.radians(121)
     cx, cy, text = 17.6 * math.cos(a), 17.6 * math.sin(a), str(number)
@@ -118,6 +125,54 @@ def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, l
         for k in SEGMENTS[digit]:
             u, v, l, t = bars[k]
             box(f'Digit {i}{k}', x + u, y + v, BACK + .5, l, t, .5, 'join')
+
+TUNNEL = dict(floor=0., roof=1.4, top=1.8, width=2.1, wall=1.05, reach=4.2)
+def crown_outline(out, k=5.):
+    """Signed distance to the outline of the ring with its bar on top, seen from the front: negative inside."""
+    t = TUNNEL
+    r = t['width'] + t['wall']
+    cy = out + r / 2 - .3
+    def f(p, q):
+        a, b = math.hypot(max(abs(p) - t['reach'], 0), q - cy) - r / 2 - .3, math.hypot(p, q) - out
+        h = max(k - abs(a - b), 0) / k
+        return min(a, b) - h * h * k / 4
+    return f
+
+def crown(out):
+    """A bar across the top of the ring with a tunnel through it, its floor on the ring's outside edge. The ends
+    flare upwards, where the chain leaves. Printed on its back: the tunnel's roof bridges 2.1 mm."""
+    t = TUNNEL
+    y0, y1 = out, out + t['width']
+    r = y1 + t['wall'] - out                                        # the bar's thickness, from the ring out
+    outline = crown_outline(out)
+    def reach(degrees):
+        lo, hi = 5., 25.
+        for _ in range(40):
+            m = (lo + hi) / 2
+            if outline(m * math.cos(math.radians(degrees)), m * math.sin(math.radians(degrees))) < 0: lo = m
+            else: hi = m
+        return lo
+    span = [a for a in range(0, 181) if reach(a) > out + .01]
+    angles = [span[0] - .5] + [span[0] + (span[-1] - span[0]) * i / 78 for i in range(79)] + [span[-1] + .5]
+    edge_r = lambda a: reach(a) if span[0] <= a <= span[-1] else out - .05     # meets the band at its edge
+    pts = [[round(edge_r(a) * math.cos(math.radians(a)), 4), round(edge_r(a) * math.sin(math.radians(a)), 4)] for a in angles]
+    pts += [[round((out - .05) * math.cos(math.radians(a)), 4), round((out - .05) * math.sin(math.radians(a)), 4)] for a in reversed(angles[8:-1:8])]
+    poly('Crown', pts, BACK, t['top'] - BACK, 'join')
+    c = .45
+    section = lambda ya, yb, za, zb: [[ya + c, za], [yb - c, za], [yb, za + c], [yb, zb - c], [yb - c, zb], [ya + c, zb], [ya, zb - c], [ya, za + c]]
+    sketch('Tunnel section', -20, 'YZ')
+    line(section(y0, y1, t['floor'], t['roof']), True)
+    finish()
+    primitive('extrude', 'Tunnel', 'cut', distance=40)
+    # Flared ends, so that the chain bends round a curve as it leaves.
+    for s in (1, -1):
+        names = []
+        for i, (x, grow) in enumerate([(t['reach'] + .2, 0), (t['reach'] + r / 2 + 1.2, .7)]):
+            sketch(f'Flare {s} {i}', s * x, 'YZ')
+            line(section(y0 - grow * .25, y1 + grow, t['floor'] - grow * .15, t['roof'] + grow * .15), True)
+            finish()
+            names.append(f'Flare {s} {i}')
+        primitive('loft', f'Flare {s}', 'cut', sections=[dict(sketch=n) for n in names])
 
 def make(number):
     steps = build.commands(lambda: holder(number, **TESTS[number]))
@@ -133,10 +188,12 @@ def make(number):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    second, case = sys.argv[1:] == ['second'], sys.argv[1:] == ['case']
-    chosen = list(SECOND) if second else list(CASE) if case else [int(a) for a in sys.argv[1:]]
+    second, case, wear = (sys.argv[1:] == [w] for w in ('second', 'case', 'wear'))
+    chosen = list(SECOND) if second else list(CASE) if case else [23, 30] if wear else [int(a) for a in sys.argv[1:]]
     for n in chosen or TESTS: make(n)
     titles = {n: f'{n} {t["name"]}' for n, t in TESTS.items()}
     if not chosen: plate.lay_out([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13]], OUT, ROOT / 'print/attachment-test.3mf', titles)
     if second or not chosen: plate.lay_out([[14, 15, 16, 17], [18, 19, 20, 21]], OUT, ROOT / 'print/attachment-test-2.3mf', titles)
     if case or not chosen: plate.lay_out([[22, 23, 24, 25], [26, 27, 28, 29]], OUT, ROOT / 'print/attachment-case.3mf', titles)
+    if wear or not chosen:                          # 15's grip: two earrings that fit the storage case, and a necklace
+        plate.lay_out([[23, 23, 30]], OUT, ROOT / 'print/wear-15.3mf', {23: 'Earring, grip of 15', 30: 'Necklace, grip of 15'})

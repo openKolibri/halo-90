@@ -12,8 +12,9 @@ The case, tools and earring parts as parametric SolidCraft designs, with the KiC
 | [models](models/), [step](step/) | The 21 parts on their own, as SolidCraft designs and STEP files |
 | [print](print/) | Covers, hoop and [wearable holders](../../docs/concepts/wearables.md) as STL, lying the way they print, and all of them on one plate |
 | [plate.py](plate.py) | Lays out that plate |
-| [attachment.py](attachment.py) | Minimal holders to [test how to attach the board](../../docs/concepts/wearables.md#attachment-test): 13, then 8, then the same 8 made to fit the storage case |
-| [necklace.py](necklace.py) | Four [necklace cases for one board](../../docs/concepts/necklace.md), to choose from |
+| [attachment.py](attachment.py) | Minimal holders to [test how to attach the board](../../docs/concepts/wearables.md#attachment-test): 13, then 8, then the same 8 made to fit the storage case, the necklace ring 30, and `wear`: the plate to wear, with 15's grip |
+| [necklace.py](necklace.py) | Four earlier [necklace frame ideas](../../docs/concepts/necklace.md#earlier-ideas) |
+| [pendant_case.py](pendant_case.py) | The [case for one necklace](../../docs/concepts/necklace.md#the-case): tray, lid and their print plate |
 | [build.py](build.py) | Generates the parts |
 | [assembly.py](assembly.py) | Exports the board from KiCad, builds the assembly, writes meshes for Blender |
 | [verify.py](verify.py), [verification.csv](verification.csv) | Compares each part with its reference STEP |

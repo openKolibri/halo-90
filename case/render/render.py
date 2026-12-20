@@ -628,6 +628,10 @@ def worn_ring(number):
     before = set(bpy.data.objects)
     bpy.ops.wm.stl_import(filepath=str(path))
     (o,) = set(bpy.data.objects) - before
+    if number >= 30:                                 # the necklace ring has no tag
+        mesh = o.data
+        bpy.data.objects.remove(o)
+        return finish_ring(mesh, name)
     bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=30, depth=10)
     cutter = bpy.context.object
     b = bmesh.new()                                  # the tag's sector, outside the band
@@ -643,6 +647,9 @@ def worn_ring(number):
     bpy.data.objects.remove(cutter)
     mesh = o.data
     bpy.data.objects.remove(o)
+    return finish_ring(mesh, name)
+
+def finish_ring(mesh, name):
     mesh.transform(Matrix.Translation((0, 0, -.4)))       # the STL lies on its back at z = 0
     mesh.set_sharp_from_angle(angle=math.radians(28))
     mesh.transform(Matrix.Scale(CM, 4))
@@ -651,6 +658,60 @@ def worn_ring(number):
     mesh.materials.append(MATERIALS['hoop'])
     MESHES[name] = mesh
     return mesh
+
+def ring_necklace(scene, root, chain_on=True):
+    """Holder 30, the necklace ring, with the board and battery, on a fine cable chain through its top."""
+    o = bpy.data.objects.new('Necklace ring', worn_ring(30))
+    o.matrix_world = root
+    scene.collection.objects.link(o)
+    add(scene, 'earring-hoop', root, skip=('earringHoop', 'earwire', 'lever', 'rivet'))
+    if chain_on:                                    # pulled up against the tunnel's roof, straight across, then up
+        y = 12.9 + 2.1 - .36
+        chain(scene, mirrored([(x / 4, y, .7) for x in range(17)] + rising(4.2, y, .7, 12)), root, False)
+
+def ring_necklace_shot():
+    s = shot('necklace-ring', (0, -21, 1.6), (0, 0, .7), 90, (2000, 1500), glow=5)
+    ring_necklace(s, spin(-14, (-1.9, 0, 0)))
+    ring_necklace(s, spin(196, (1.9, 0, 0)))
+    backdrop(s, -14, (.50, .50, .50), 12)
+    softboxes(s, (0, 0, .6), 1.1)
+
+def ring_necklace_top():
+    s = shot('necklace-ring-top', (-4.2, -8.6, 4.6), (0, .02, 1.45), 105, (2000, 1500), 6, glow=3)
+    ring_necklace(s, spin(-28))
+    backdrop(s, -14, (.50, .50, .50), 12)
+    softboxes(s, (0, 0, 1.2), .9)
+
+def pendant_case(open_lid=True):
+    """The case for one necklace: ring 30 in the tray, its chain coiled beside it, the lid on its back alongside."""
+    s = shot('necklace-case', (-7.5, -12.5, 13.5), (.5, .2, .45), 74, (2000, 1500), 12, glow=2)
+    ring_y, board_z = -.86, .59                     # cm, from solidcraft/pendant_case.py
+    tray = Matrix.Translation((-2.3, 0, 0)) @ Matrix.Rotation(math.radians(-6), 4, 'Z')
+    o = bpy.data.objects.new('Pendant case tray', necklace_part('tray', 'case_tray', 'pendant-case'))
+    o.matrix_world = tray
+    s.collection.objects.link(o)
+    root = tray @ Matrix.Translation((0, ring_y, board_z))
+    ring = bpy.data.objects.new('Necklace ring', worn_ring(30))
+    ring.matrix_world = root
+    s.collection.objects.link(ring)
+    add(s, 'earring-hoop', root, skip=('earringHoop', 'earwire', 'lever', 'rivet'))
+    # The chain leaves the tunnel at both ends and lies coiled in its pocket above the ring.
+    y, z = 12.9 + 2.1 - .36, .7
+    coil = lambda side: [(side * (4 + 2.4 * k / 40) , y + 1.2 * k / 40, z) for k in range(41)] + \
+        [(side * (3.4 + 3.3 * math.cos(t)) , 21.3 + 4.1 * math.sin(t) - .25 * t, z - 1.2 - .25 * math.sin(t * 3)) for t in [side * 0 + math.radians(a) for a in range(-60, 640, 6)]]
+    for side in (1, -1): chain(s, coil(side), root, False)
+    for x, y2 in ((1.3, 1.9), (-1.3, -1.9)):
+        m = bpy.data.objects.new('Magnet', MESHES['magnet5']); m.matrix_world = tray @ Matrix.Translation((x, y2, .62)); s.collection.objects.link(m)
+    if open_lid:
+        lid = Matrix.Translation((2.5, .1, 1.14)) @ Matrix.Rotation(math.radians(8), 4, 'Z') @ Matrix.Rotation(math.pi, 4, 'Y')
+        o = bpy.data.objects.new('Pendant case lid', necklace_part('lid', 'case_lid', 'pendant-case'))
+        o.matrix_world = lid
+        s.collection.objects.link(o)
+        for x, y2, z2 in ((1.3, 1.9, .93), (-1.3, -1.9, .93)):
+            m = bpy.data.objects.new('Magnet', MESHES['magnet5']); m.matrix_world = lid @ Matrix.Translation((x, y2, z2)); s.collection.objects.link(m)
+        m = bpy.data.objects.new('Sleep magnet', MESHES['magnet2']); m.matrix_world = lid @ Matrix.Translation((.39, ring_y + .22, .83)); s.collection.objects.link(m)
+    backdrop(s, 0, (.55, .52, .47), 26)
+    softboxes(s, (0, 0, .8), .85)
 
 def attachment_case():
     """Two of the holders made to fit the storage case, with their earwires on, in the open tray."""
@@ -668,10 +729,10 @@ def attachment_case():
 
 NECKLACE = {}
 
-def necklace_part(name, material='hoop'):
+def necklace_part(name, material='hoop', folder='necklace'):
     """A case made by solidcraft/necklace.py. A plain ring stands in until that has been run."""
     if name in NECKLACE: return NECKLACE[name]
-    path = DATA / f'necklace/{name}.stl'
+    path = DATA / f'{folder}/{name}.stl'
     if not path.exists(): return MESHES['earringHoop']
     before = set(bpy.data.objects)
     bpy.ops.wm.stl_import(filepath=str(path))
@@ -834,7 +895,7 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-case': pendant_case, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,

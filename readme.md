@@ -149,13 +149,19 @@ Minimal holders for the 0v9 boards that differ only in how they grip: press fit,
 
 ![Thirteen numbered test holders](./docs/concepts/attachment-test.jpg)
 
-Snap lips held the board in the first test, but let it spin. A second set grips tighter and has slots that stop it turning:
+Snap lips held the board in the first test, but let it spin. A second set grips tighter and has slots that stop it turning. Of those, 15 holds the board and stops it spinning, so its grip is the one to wear: [wear-15.3mf](case/solidcraft/print/wear-15.3mf) has a pair of earrings and a necklace ring with it, sliced for PETG.
 
 ![The second set of eight holders](./docs/concepts/attachment-test-2.jpg)
 
 The same eight with the loop moved to where the hoop has its eye fit the storage case with their earwires on:
 
 ![Two of them in the open storage case](./docs/concepts/attachment-case.jpg)
+
+For a necklace, ring 15 with a tunnel across its top for a fine chain, and a small case of its own. More in [the necklace page](docs/concepts/necklace.md):
+
+![Ring 30 on its chain, front and back](./docs/concepts/necklace-ring.jpg)
+
+![The necklace case open](./docs/concepts/necklace-case.jpg)
 
 Fuller designs for earrings, pendants and a necklace:
 

@@ -25,7 +25,9 @@ Add shot names to render only those, for example `-- case-open board-front`. Add
 
 `render.py` overwrites `halo-90.blend`, so make lasting changes in the script. Cameras stay put between runs, so committing the images lets you compare a design change in the git history.
 
-The two `leds-0201` shots belong to the [0201 LED study](../../docs/concepts/leds-0201.md) and are saved beside it. So are the four `case-translucent` shots, for the [see-through case](../../docs/concepts/translucent-case.md), and `wearables`, `attachment-test`, `attachment-test-2`, `attachment-case` and `attachment-case-plate`, for the [printed holders](../../docs/concepts/wearables.md), and the three `necklace` shots, for the [necklace case](../../docs/concepts/necklace.md). Those need `necklace.py` from [SolidCraft](../solidcraft/) run first.
+The two `leds-0201` shots belong to the [0201 LED study](../../docs/concepts/leds-0201.md) and are saved beside it. So are the four `case-translucent` shots, for the [see-through case](../../docs/concepts/translucent-case.md), and `wearables`, `attachment-test`, `attachment-test-2`, `attachment-case` and `attachment-case-plate`, for the [printed holders](../../docs/concepts/wearables.md), and the `necklace` shots, for the [necklace](../../docs/concepts/necklace.md). Those need `attachment.py`, `necklace.py` and `pendant_case.py` from [SolidCraft](../solidcraft/) run first.
+
+`remote.sh <host> [shot ...] [--draft]` renders on another computer over SSH, a Windows machine with Blender 5.1 and a faster graphics card, and copies the pictures back to the same places. The host is given each time, so no address is kept here.
 
 ## What is in the scene
 
