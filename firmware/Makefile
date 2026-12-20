@@ -17,7 +17,7 @@ DEBUG_FW_IMAGE = $(patsubst $(BUILDDIR)/%.ihx,$(BUILDDIR)/%.elf,$(FIRMWARE_IMAGE
 SOURCES = $(wildcard $(SOURCEDIR)/*.c)
 OBJECTS = $(patsubst $(SOURCEDIR)/%.c,$(BUILDDIR)/%.rel,$(SOURCES))
 
-.PHONY: all clean flash debug
+.PHONY: all clean flash debug probe verify reset flash-loop
 
 all: $(FIRMWARE_IMAGE)
 
@@ -43,6 +43,31 @@ else ifneq (, $(shell command -v stm8flash;))
 else
 	@echo "STVP_CmdLine or stm8flash not found"
 endif
+
+# The same stm8flash as `flash` uses, for the targets below.
+ifneq ($(LOCAL_STM8FLASH),)
+STM8FLASH = $(if $(LOCAL_LIBUSB_DIR),DYLD_LIBRARY_PATH=$(LOCAL_LIBUSB_DIR):$$DYLD_LIBRARY_PATH )$(LOCAL_STM8FLASH)
+else
+STM8FLASH = stm8flash
+endif
+STM8 = -cstlinkv2 -p"stm8l151?4"
+
+# Is a board on the ST-Link? Reads its option bytes and changes nothing. stm8flash exits with 0 even when nothing
+# answers, so it is there only if this prints "Bytes received". Reading leaves the chip paused: `reset` restarts it.
+probe: | $(BUILDDIR)
+	$(STM8FLASH) $(STM8) -s opt -r $(BUILDDIR)/probe.bin
+
+# Reads the board back and compares it with the image. It prints "Bytes verified" if they match.
+verify: $(FIRMWARE_IMAGE)
+	$(STM8FLASH) $(STM8) -v $(FIRMWARE_IMAGE)
+
+# Restarts the board's program, as `flash` does when it has written it.
+reset:
+	$(STM8FLASH) $(STM8) -R
+
+# Flashes one board after another until Ctrl-C. See flash-loop.sh.
+flash-loop: $(FIRMWARE_IMAGE)
+	@./flash-loop.sh
 
 debug: CFLAGS += --debug
 debug: $(DEBUG_FW_IMAGE)

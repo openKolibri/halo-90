@@ -19,7 +19,7 @@ cd "$repo"
 g=case/solidcraft/generated
 files=(case/render/render.py $g/board.glb $g/parts $g/placements.json)
 [ -d $g/led-study ] && files+=($g/led-study)
-for d in attachment necklace pendant-case; do [ -d $g/$d ] && files+=($g/$d/*.stl); done
+for d in attachment necklace pendant-case press; do [ -d $g/$d ] && files+=($g/$d/*.stl); done
 tar -czf "$tmp/in.tgz" "${files[@]}"
 ssh -o BatchMode=yes "$host" "(if exist $work rmdir /s /q $work) & mkdir $work"
 scp -q "$tmp/in.tgz" "$host:$work/in.tgz"

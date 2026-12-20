@@ -22,6 +22,23 @@ In the CAD, the ring clears the battery holder, the cell, the parts and the sold
 
 If the photos of the chains show a thicker chain or a bigger clasp, only the tunnel's two numbers change. If 14, 16 or a press fit turns out better than 15, the ring takes that grip instead.
 
+### No. 31, for the chains bought
+
+The chains bought in December 2026 are both too big for 30's tunnel:
+
+- a black **curb chain**, links about 5 mm long, 3.5–4 mm wide and 1–1.5 mm thick, lying nearly flat
+- a black **link chain**, 3 mm wide, whose links stand alternately flat and upright, so it needs about 3 mm in both directions
+
+Ring 31 is 30 with a tunnel 4.8 mm wide and 3.0 mm deep, so both pass. Its bar stands 3.6 mm in front of the board's back, 1.7 mm ahead of the LEDs, and is 5.9 mm tall. Neither clasp nor jump ring passes: thread the bare chain through, then put the jump ring and clasp on its end.
+
+![Ring 31 in black PETG on the curb chain and the link chain](necklace-ring-31.jpg)
+
+![Its bar with the curb chain](necklace-ring-31-top.jpg)
+
+In the CAD, it fits the board exactly as 15 does. A cross of two 3 mm links passes through the tunnel without touching, and a flat 4.2 × 1.5 mm link only grazes its chamfered corners. [necklace-31.3mf](../../case/solidcraft/print/necklace-31.3mf) has it alone, and [necklace-31-petg.bgcode](../../case/solidcraft/print/necklace-31-petg.bgcode) is that sliced for PETG on the CORE One: about 3 minutes, 0.5 g.
+
+The case below is still sized for a fine chain. The curb chain would not coil into its chain pocket, so the pocket has to grow before the case suits these chains.
+
 ## The case
 
 A case for one necklace, in the style of the [earring case](../../case/): two halves that close on a lip, two pairs of 5 × 3 mm magnets in opposite corners, and a 2 × 1 mm magnet over the hall sensor so the board goes to sleep when the case is shut. The ring lies in a pocket with the battery below it, a notch at the bottom lets a finger lift it out, and the chain coils in a second pocket above it.

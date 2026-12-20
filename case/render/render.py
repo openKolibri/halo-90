@@ -139,6 +139,9 @@ MATERIALS = dict(
     lid=principled('Microphone lid', (.45, .45, .47), .3, 1.),
     mark=principled('Chip marking', (.6, .6, .6), .6),
     ceramic=principled('Capacitor ceramic', (.36, .22, .12), .5),
+    petg_black=printed('PETG black', (.010, .010, .012)),
+    gunmetal=principled('Gunmetal chain', (.05, .05, .055), .28, 1.),
+    black_oxide=principled('Black oxide screw', (.035, .035, .04), .38, 1.),
 )
 PART_MATERIAL = dict(glueEarring='hoop', gluePendant='hoop', gluePendantPetal='hoop', glueNecklace='hoop', backCoverPendant='cover', caseTop='case_lid', caseBottom='case_tray', earringHoop='hoop', backCover='cover', ejector='ejector', alignBase='tool_base',
                      alignTop='tool_top', cell='cell', magnet5='magnet', magnet2='magnet', earwire='wire', lever='wire', rivet='wire')
@@ -669,6 +672,88 @@ def ring_necklace(scene, root, chain_on=True):
         y = 12.9 + 2.1 - .36
         chain(scene, mirrored([(x / 4, y, .7) for x in range(17)] + rising(4.2, y, .7, 12)), root, False)
 
+RAILS = [(x, y) for x in (-18.5, 18.5) for y in (-10, 15)]     # from solidcraft/press_tool.py
+
+def screw():
+    """An M3 x 20 socket head screw, its head's underside at z = 0, in mm."""
+    mesh = bpy.data.meshes.get('M3 x 20')
+    if not mesh:
+        b = bmesh.new()
+        bmesh.ops.create_cone(b, segments=40, cap_ends=True, radius1=2.75 * CM, radius2=2.75 * CM, depth=3 * CM, matrix=Matrix.Translation((0, 0, -1.5 * CM)))
+        bmesh.ops.create_cone(b, segments=24, cap_ends=True, radius1=1.45 * CM, radius2=1.45 * CM, depth=20 * CM, matrix=Matrix.Translation((0, 0, 10 * CM)))
+        bmesh.ops.create_cone(b, segments=6, cap_ends=True, radius1=1.45 * CM, radius2=1.45 * CM, depth=1.6 * CM, matrix=Matrix.Translation((0, 0, -3 * CM)))
+        for f in b.faces: f.smooth = False
+        mesh = bpy.data.meshes.new('M3 x 20')
+        b.to_mesh(mesh)
+        b.free()
+        mesh.materials.append(MATERIALS['black_oxide'])
+    return mesh
+
+def press_tool(scene, root, plate_up=0., board_up=0., plate=True, board=True):
+    """The press for ring 23: base, rails, ring and board, and the plate `plate_up` mm above where it stops."""
+    for name, material, lift in (('base', 'tool_base', 0), ('plate', 'tool_top', plate_up)):
+        if name == 'plate' and not plate: continue
+        o = bpy.data.objects.new(f'Press {name}', necklace_part(name, material, 'press'))
+        o.matrix_world = root @ Matrix.Translation((0, 0, lift * CM))
+        scene.collection.objects.link(o)
+    for x, y in RAILS:                              # heads up under the base: the head's top face at z = -3.4
+        o = bpy.data.objects.new('M3 rail', screw())
+        o.matrix_world = root @ Matrix.Translation((x * CM, y * CM, -3.4 * CM))
+        scene.collection.objects.link(o)
+    o = bpy.data.objects.new('Ring 23', worn_ring(23))
+    o.matrix_world = root
+    scene.collection.objects.link(o)
+    if board: add(scene, 'earring-hoop', root @ Matrix.Translation((0, 0, board_up * CM)), skip=('earringHoop', 'earwire', 'lever', 'rivet', 'cell'))
+
+def press_open():
+    s = shot('press-tool', (-7.0, -11.5, 5.2), (0, .3, 1.0), 62, (2000, 1500), 12, glow=3)
+    press_tool(s, Matrix(), plate_up=16, board_up=5)
+    backdrop(s, -.64, (.55, .55, .55), 30)
+    softboxes(s, (0, 0, .6), 1.0)
+
+def press_parts():
+    """The plate turned over beside the base, to show its ram and the pocket for the parts."""
+    s = shot('press-tool-plate', (0, -12.5, 11.5), (0, .4, 0), 50, (2000, 1500), 12, glow=3)
+    press_tool(s, Matrix.Translation((-2.6, 0, 0)), plate=False)
+    o = bpy.data.objects.new('Press plate, turned over', necklace_part('plate', 'tool_top', 'press'))
+    o.matrix_world = Matrix.Translation((2.6, .5, .36)) @ Matrix.Rotation(math.pi, 4, 'Y')
+    s.collection.objects.link(o)
+    backdrop(s, -.64, (.55, .55, .55), 30)
+    softboxes(s, (0, 0, .3), 1.0)
+
+def press_closed():
+    s = shot('press-tool-closed', (-6.5, -9.5, 7.5), (0, .2, .5), 70, (2000, 1500), 10, glow=3)
+    press_tool(s, Matrix())
+    backdrop(s, -.64, (.55, .55, .55), 30)
+    softboxes(s, (0, 0, .6), 1.0)
+
+def wide_ring(scene, root, kind):
+    """Holder 31, the necklace ring for the chains bought, in black PETG, on one of them."""
+    mesh = bpy.data.meshes.get('Ring 31, black') or worn_ring(31).copy()
+    mesh.name = 'Ring 31, black'
+    mesh.materials.clear()
+    mesh.materials.append(MATERIALS['petg_black'])
+    o = bpy.data.objects.new('Necklace ring 31', mesh)
+    o.matrix_world = root
+    scene.collection.objects.link(o)
+    add(scene, 'earring-hoop', root, skip=('earringHoop', 'earwire', 'lever', 'rivet'))
+    a, b = LINKS[kind][:2]
+    y, z = 12.9 + 4.8 - (b + LINKS[kind][2]) - .1, (.95 if kind == 'curb' else 1.5)     # hanging from the tunnel's roof
+    chain(scene, mirrored([(x / 4, y, z) for x in range(19)] + rising(4.6, y, z, 12)), root, False, 'gunmetal', kind)
+
+def wide_ring_shot():
+    s = shot('necklace-ring-31', (0, -21, 1.6), (0, 0, .75), 90, (2000, 1500), glow=5)
+    wide_ring(s, spin(-14, (-1.9, 0, 0)), 'curb')
+    wide_ring(s, spin(14, (1.9, 0, 0)), 'link')
+    backdrop(s, -14, (.62, .62, .62), 12)
+    softboxes(s, (0, 0, .6), 1.1)
+
+def wide_ring_top():
+    s = shot('necklace-ring-31-top', (-4.2, -8.6, 5.2), (0, .02, 1.65), 105, (2000, 1500), 6, glow=3)
+    wide_ring(s, spin(-28), 'curb')
+    backdrop(s, -14, (.62, .62, .62), 12)
+    softboxes(s, (0, 0, 1.2), .9)
+
 def ring_necklace_shot():
     s = shot('necklace-ring', (0, -21, 1.6), (0, 0, .7), 90, (2000, 1500), glow=5)
     ring_necklace(s, spin(-14, (-1.9, 0, 0)))
@@ -775,21 +860,28 @@ def chain_path(idea):
     half = rising(17.05 * c, 17.05 * d, -2.95, 52)
     return [half, [(-x, y, z) for x, y, z in half]]
 
-def chain(scene, path, root, balls, metal='wire'):
-    """A 2.4 mm ball chain, or a fine cable chain, along a line of points in mm."""
-    name = 'Ball chain' if balls else 'Cable chain'
+# Chain links: half length and half width of the wire's centre line, the wire's radius, the pitch, the twist of
+# alternate links (degrees), all in mm.
+LINKS = {'cable': (1.08, .72, .225, 1.75, 45),          # a fine cable chain: 2.6 x 1.9 mm links
+         'curb': (2.0, 1.3, .5, 3.2, 8),                # the curb chain bought: 5 x 3.6 mm links that lie nearly flat
+         'link': (1.75, 1.25, .25, 3.0, 90)}            # the link chain bought: 4 x 3 mm links, alternately upright
+
+def chain(scene, path, root, balls, metal='wire', kind='cable'):
+    """A 2.4 mm ball chain, or a chain of links (see LINKS), along a line of points in mm."""
+    name = 'Ball chain' if balls else f'{kind.title()} chain, {metal}'
+    a_, b_, wr, pitch_, twist = LINKS[kind]
     mesh = bpy.data.meshes.get(name)
     if not mesh:
         b = bmesh.new()
         if balls:
             bmesh.ops.create_uvsphere(b, u_segments=32, v_segments=16, radius=1.2 * CM)
             bmesh.ops.create_cone(b, segments=12, radius1=.3 * CM, radius2=.3 * CM, depth=3.3 * CM, matrix=Matrix.Translation((1.65 * CM, 0, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
-        else:                                                   # an oval link, 2.6 x 1.9 mm, of 0.45 mm wire
+        else:                                                   # an oval link of round wire
             rings = []
             for i in range(40):
                 t = math.tau * i / 40
-                at, out = Vector((1.08 * math.cos(t), .72 * math.sin(t), 0)), Vector((.72 * math.cos(t), 1.08 * math.sin(t), 0)).normalized()
-                rings.append([b.verts.new((at + .225 * (math.cos(u) * out + math.sin(u) * Vector((0, 0, 1)))) * CM) for u in [math.tau * k / 12 for k in range(12)]])
+                at, out = Vector((a_ * math.cos(t), b_ * math.sin(t), 0)), Vector((b_ * math.cos(t), a_ * math.sin(t), 0)).normalized()
+                rings.append([b.verts.new((at + wr * (math.cos(u) * out + math.sin(u) * Vector((0, 0, 1)))) * CM) for u in [math.tau * k / 12 for k in range(12)]])
             for i in range(40):
                 for k in range(12): b.faces.new((rings[i][k], rings[(i + 1) % 40][k], rings[(i + 1) % 40][(k + 1) % 12], rings[i][(k + 1) % 12]))
             bmesh.ops.recalc_face_normals(b, faces=b.faces)
@@ -798,13 +890,13 @@ def chain(scene, path, root, balls, metal='wire'):
         b.to_mesh(mesh)
         b.free()
         mesh.materials.append(MATERIALS[metal])
-    pitch, pts, since, count = 3.3 if balls else 1.75, [Vector(p) for p in path], 0., 0
+    pitch, pts, since, count = 3.3 if balls else pitch_, [Vector(p) for p in path], 0., 0
     for k in range(len(pts) - 1):
         if k == 0 or since >= pitch:
             since = 0. if k == 0 else since - pitch
             ahead = (pts[min(k + 6, len(pts) - 1)] - pts[k]).normalized()
             turn = Matrix.Rotation(math.atan2(ahead.y, ahead.x), 4, 'Z')
-            if not balls: turn = turn @ Matrix.Rotation(math.radians(45 if count % 2 else -45), 4, 'X')
+            if not balls: turn = turn @ Matrix.Rotation(math.radians(twist if count % 2 else -twist if twist < 90 else 0), 4, 'X')
             o = bpy.data.objects.new(name, mesh)
             o.matrix_world = root @ Matrix.Translation(pts[k] * CM) @ turn
             scene.collection.objects.link(o)
@@ -895,7 +987,7 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-case': pendant_case, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'necklace-case': pendant_case, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
@@ -924,7 +1016,7 @@ if '--build-only' not in ARGS:
     for name in [a for a in ARGS if not a.startswith('-')] or SHOTS:
         s = bpy.data.scenes[name]
         # Pictures of ideas sit beside the documents about them.
-        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment', 'necklace')) and not DRAFT else out
+        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment', 'necklace', 'press')) and not DRAFT else out
         s.render.filepath = str(folder / f'{name}.jpg')
         bpy.ops.render.render(write_still=True, scene=name)
         print('rendered', name, flush=True)

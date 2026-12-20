@@ -52,7 +52,7 @@ Eight holders built on no. 7, printed in December 2026. **15 holds the board and
 
 14 and 15 differ only in how far the lips start below the board's front: 0.05 mm on 14, 0.12 mm on 15. So 15 presses the board harder onto its seat. Both are less than one 0.2 mm layer, so printed they come out closer than the numbers suggest.
 
-**To wear:** [wear-15.3mf](../../case/solidcraft/print/wear-15.3mf) has a pair of 23, the earring with 15's grip that fits the storage case, and the necklace ring 30. [wear-15-petg.bgcode](../../case/solidcraft/print/wear-15-petg.bgcode) is it sliced for PETG on the CORE One with the 0.4 mm HF nozzle, using the generic PETG profile (250 °C, bed 85 °C): about 3 minutes, 0.8 g. PETG is a little springier than the PLA the fits were tried in, so check that 15's grip still clicks.
+**To wear:** [wear-15.3mf](../../case/solidcraft/print/wear-15.3mf) has a pair of 23, the earring with 15's grip that fits the storage case, and the necklace ring 30. [wear-15-petg.bgcode](../../case/solidcraft/print/wear-15-petg.bgcode) is it sliced for PETG on the CORE One with the 0.4 mm HF nozzle, using the generic PETG profile (250 °C, bed 85 °C): about 3 minutes, 0.8 g. PETG is a little springier than the PLA the fits were tried in, so check that 15's grip still clicks. A [press](press-tool.md) puts the board into 23 straight and the right way round. The 30 on this plate is for a fine chain; for the chains bought, print [31](necklace.md#no-31-for-the-chains-bought).
 
 ![The second set of numbered holders](attachment-test-2.jpg)
 

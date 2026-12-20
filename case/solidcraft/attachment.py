@@ -6,6 +6,7 @@
     python3 attachment.py case     build 22 to 29, the second set made to fit the storage case, and its plate
     python3 attachment.py 30       the necklace version: the grip of 15 with a tunnel for the chain across the top
     python3 attachment.py wear     the ones to wear, with the grip of 15: a pair of 23 and a 30, on print/wear-15.3mf
+    python3 attachment.py 31x      the necklace ring for the 3-4 mm chains bought, alone on print/necklace-31.3mf
 
 Every holder is a band two lines (0.9 mm) wide around the 24 mm board with one loop. Printed flat on its back.
 A numbered tag hangs on each by a thin neck and snaps off.
@@ -58,9 +59,17 @@ for test in SECOND.values(): test.update(second=True, loop=.85)      # small hol
 # hoop's eye, which is 3.2 mm wide, walled on one side and open to the earwire's slot on the other: the loop is
 # 0.25 mm off centre towards the slot, with 0.15 mm or more of room all round.
 CASE = {n + 8: dict(t, name=t['name'] + ', fits the case', case=True, loop=.8) for n, t in SECOND.items()}
+TUNNEL = dict(floor=0., roof=1.4, top=1.8, width=2.1, wall=1.05, reach=4.2)
+# For the chains bought in December 2026: a curb chain of links about 3.5-4 mm wide and 1-1.5 mm thick, and a link
+# chain 3 mm wide whose links stand alternately upright, so it needs as much height as width. Thread the bare chain;
+# its clasp goes on afterwards.
+WIDE_TUNNEL = dict(floor=0., roof=3.0, top=3.6, width=4.8, wall=1.05, reach=4.6)
+
 # For a necklace: the grip of 15, and instead of the loop a tunnel across the top. The chain runs straight through
-# it, resting on the outside of the ring, and leaves at both ends. Sized for a fine cable chain.
-NECKLACE = {30: dict(SECOND[15], name='Necklace, chain along the top', chain=True)}
+# it, resting on the outside of the ring, and leaves at both ends. 30 is sized for a fine cable chain, 31 for the
+# chains bought.
+NECKLACE = {30: dict(SECOND[15], name='Necklace, chain along the top', chain=True),
+            31: dict(SECOND[15], name='Necklace, for 3-4 mm chain', chain=WIDE_TUNNEL)}
 TESTS |= SECOND | CASE | NECKLACE
 SLOT = 3.3                      # half the width of a slot: the solder pad's, and 0.1 mm
 SEGMENTS = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
@@ -80,7 +89,7 @@ def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, l
     d = 16.05 if case else seat + (.45 if first or stub else .1) + .85 + loop
     wall, lx = (.8, .25) if case else (WALL, 0)
     w = loop + wall
-    if chain: crown(out)
+    if chain: crown(out, chain if isinstance(chain, dict) else TUNNEL)
     elif case: poly('Neck', [[-2.9, seat + .4], [-2.25, 13.3], [-1.45, 15], [-1.1, d], [1.1, d], [1.45, 15], [2.25, 13.3], [2.9, seat + .4]], BACK, TALL, 'join')
     else: poly('Neck', [[-w - 1.1, seat + .4], [-w - .55, out + .1], [-w, d - .1], [w, d - .1], [w + .55, out + .1], [w + 1.1, seat + .4]], BACK, TALL, 'join')
     zt, c = BACK + TALL, .1
@@ -126,10 +135,8 @@ def holder(number, name, room, lip=0, ribs=0, ledge=.6, reach=None, cap=False, l
             u, v, l, t = bars[k]
             box(f'Digit {i}{k}', x + u, y + v, BACK + .5, l, t, .5, 'join')
 
-TUNNEL = dict(floor=0., roof=1.4, top=1.8, width=2.1, wall=1.05, reach=4.2)
-def crown_outline(out, k=5.):
+def crown_outline(out, k=5., t=TUNNEL):
     """Signed distance to the outline of the ring with its bar on top, seen from the front: negative inside."""
-    t = TUNNEL
     r = t['width'] + t['wall']
     cy = out + r / 2 - .3
     def f(p, q):
@@ -138,13 +145,12 @@ def crown_outline(out, k=5.):
         return min(a, b) - h * h * k / 4
     return f
 
-def crown(out):
+def crown(out, t=TUNNEL):
     """A bar across the top of the ring with a tunnel through it, its floor on the ring's outside edge. The ends
-    flare upwards, where the chain leaves. Printed on its back: the tunnel's roof bridges 2.1 mm."""
-    t = TUNNEL
+    flare upwards, where the chain leaves. Printed on its back: the tunnel's roof bridges its width."""
     y0, y1 = out, out + t['width']
     r = y1 + t['wall'] - out                                        # the bar's thickness, from the ring out
-    outline = crown_outline(out)
+    outline = crown_outline(out, t=t)
     def reach(degrees):
         lo, hi = 5., 25.
         for _ in range(40):
@@ -188,8 +194,8 @@ def make(number):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    second, case, wear = (sys.argv[1:] == [w] for w in ('second', 'case', 'wear'))
-    chosen = list(SECOND) if second else list(CASE) if case else [23, 30] if wear else [int(a) for a in sys.argv[1:]]
+    second, case, wear, wide = (sys.argv[1:] == [w] for w in ('second', 'case', 'wear', '31x'))
+    chosen = list(SECOND) if second else list(CASE) if case else [23, 30] if wear else [31] if wide else [int(a) for a in sys.argv[1:]]
     for n in chosen or TESTS: make(n)
     titles = {n: f'{n} {t["name"]}' for n, t in TESTS.items()}
     if not chosen: plate.lay_out([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13]], OUT, ROOT / 'print/attachment-test.3mf', titles)
@@ -197,3 +203,4 @@ if __name__ == '__main__':
     if case or not chosen: plate.lay_out([[22, 23, 24, 25], [26, 27, 28, 29]], OUT, ROOT / 'print/attachment-case.3mf', titles)
     if wear or not chosen:                          # 15's grip: two earrings that fit the storage case, and a necklace
         plate.lay_out([[23, 23, 30]], OUT, ROOT / 'print/wear-15.3mf', {23: 'Earring, grip of 15', 30: 'Necklace, grip of 15'})
+    if wide or not chosen: plate.lay_out([[31]], OUT, ROOT / 'print/necklace-31.3mf', {31: 'Necklace for 3-4 mm chain'})
