@@ -19,7 +19,7 @@ import json, math, sys
 from pathlib import Path
 sys.dont_write_bytecode = True
 import build, attachment, pendant_case
-from build import cyl, box
+from build import cyl, box, primitive
 from pendant_case import rounded, slab, loft
 
 ROOT = Path(__file__).resolve().parent
@@ -35,7 +35,13 @@ SPLIT, LID_Z = TOP - 2.5, TOP + FIT
 CEILING = LID_Z + .8                    # the lid's inside: keeps the chain in its channel or pocket
 HEIGHT = LID_Z + 3.6                    # room for the magnets in the lid
 HALL = (3.9, 2.2)                       # the hall sensor, from the board's centre
-SLEEP = BOARD_Z + 1.89 + .16            # the face of the 2 x 1 mm magnet, 0.16 mm over the sensor's package
+# The lid prints solid, so a magnet cannot press into a hole of its own size, as it can in the tray's 25 % infill.
+# Its pockets are 0.3 mm (5 mm magnets) and 0.4 mm (2 mm magnet) wider, with three thin ribs that the magnet
+# crushes as it goes in, and a lead-in at the mouth. After the first lids, December 2026.
+POCKETS = {5: (2.65, 2.52, 3.0), 2: (1.2, 1.03, 1.0)}   # magnet: pocket radius, radius inside the ribs, depth
+# The 2 x 1 mm magnet sits flush with the lid's inside, 1.3 mm over the hall sensor's package. The HAL2041
+# switches at 60 gauss or less; a 2 x 1 mm N35 magnet gives about 300 there.
+SLEEP = CEILING
 LOOP = (.25, 16.05)                     # the centre of ring 23's loop, from attachment.holder with case=True
 
 def smax(a, b, k=2.5):
@@ -125,10 +131,18 @@ def lid(d):
     else:
         slab('Over the pocket', chain, 0, LID_Z - .1, CEILING)
         slab('Over the ring', ring, 0, LID_Z - .1, CEILING)
-    for i, (x, y) in enumerate(d['MAGNETS']): cyl(f'Magnet {i}', 2.525, LID_Z - .2, 3.2, x=x, y=y)
-    x, y = HALL[0], d['RING_Y'] + HALL[1]
-    cyl('Sleep magnet boss', 1.6, SLEEP, CEILING - SLEEP + .1, 'join', x=x, y=y)             # hangs down to just above the sensor
-    cyl('Sleep magnet', 1.05, SLEEP - .1, 1.35, x=x, y=y)
+    for i, (x, y) in enumerate(d['MAGNETS']): pocket(f'Magnet {i}', 5, x, y, LID_Z)
+    pocket('Sleep magnet', 2, HALL[0], d['RING_Y'] + HALL[1], CEILING)
+
+def pocket(name, size, x, y, mouth):
+    """A pocket for a magnet, opening downwards at `mouth`, with three crush ribs and a lead-in."""
+    wide, inner, depth = POCKETS[size]
+    cyl(name, wide, mouth - .2, depth + .2, x=x, y=y)
+    rib = .3
+    for k in range(3):
+        a = math.radians(90 + 120 * k)
+        cyl(f'{name} rib {k}', rib, mouth + .5, depth - .5, 'join', x=round(x + (inner + rib) * math.cos(a), 4), y=round(y + (inner + rib) * math.sin(a), 4))
+    primitive('cone', f'{name} lead-in', 'cut', radius=wide + .35, top_radius=wide, base=[x, y, mouth - .01], height=.36)
 
 def make(key, part):
     d = dict(DESIGNS[key], key=key)

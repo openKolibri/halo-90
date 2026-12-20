@@ -911,8 +911,11 @@ def printed_lines(name):
         ahead /= np.maximum(np.linalg.norm(ahead, axis=1), 1e-9)[:, None]
         side = np.stack([-ahead[:, 1], ahead[:, 0]], 1)
         a, b, c = pts[:, 2] / 2 - .005, h / 2 - .005, .07
+        # The first layer is pressed flat on the smooth sheet: square on that side. It is the lid's top, so it is
+        # uppermost here.
+        t = .005 if z > case_info(name.split('-')[0])['height'] - .15 else c
         # Round the section, anticlockwise: across, then up, from the centre of the line.
-        profile = [(a, b - c), (a - c, b), (c - a, b), (-a, b - c), (-a, c - b), (c - a, -b), (a - c, -b), (a, c - b)]
+        profile = [(a, b - t), (a - t, b), (t - a, b), (-a, b - t), (-a, c - b), (c - a, -b), (a - c, -b), (a, c - b)]
         ring = [np.column_stack([xy + side * np.broadcast_to(u, n)[:, None], np.full(n, z) + v]) for u, v in profile]
         ring = np.stack(ring, 1)                                # n, 8, 3
         base = count
