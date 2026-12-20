@@ -29,6 +29,23 @@ There are two ideas for the necklace, A and B, to choose between, and one case f
 
 The pendant sits on an island in the middle, and a channel 5.8 mm wide and 11.2 mm deep runs round it. Clasp the necklace shut, hold the pendant, and wind the doubled chain round it into the channel; the clasp ends up somewhere in the channel. The jump ring goes through a gap in the island's wall at the top. The channel holds about 7 cm³, against about 5 cm³ for the chain wound loosely.
 
+### A's lid as it prints
+
+The lid prints solid: 100 % rectilinear infill, 3 perimeters and 0.2 mm layers, so that the red is even, with no infill grid showing through. In these two renders the lid is not the smooth model. It is built from the G-code itself: every line the printer lays down, 31 layers of them, is a strand of red plastic as wide as the line and as tall as the layer.
+
+The strands have rounded corners and leave 5 µm between neighbours. The grooves between lines scatter light, which is what makes a printed lid hazy and shows its lines. Where lines touch they are fused, so the faces are given less than PETG's own refraction.
+
+![Case A open, with its lid as the G-code lays it down](necklace-case-A-printed.jpg)
+
+![Case A shut: the printed lid from above, with its top layers crossing at 45°](necklace-case-A-printed-closed.jpg)
+
+The lid's top is the face that prints on the bed, so it takes the sheet's finish. The renders show it with the first layer's lines; on a smooth sheet it would be flatter and glossier. `case/render/gcode_lines.py` reads a plain G-code file and writes the lines for `render.py`:
+
+```bash
+python3 case/render/gcode_lines.py A-lid.gcode A-lid        # sliced with --binary-gcode=0
+case/render/remote.sh <host> necklace-case-A-printed necklace-case-A-printed-closed
+```
+
 ## B, pocket
 
 ![Case B open, with the pendant at the bottom and the chain in the pocket above](necklace-case-B.jpg)
@@ -45,8 +62,11 @@ One pocket of the earring case, for ring 23 with the gold leverback on. The leve
 
 FreeCAD checks in the CAD, with the board, its battery and the ring in place:
 
-- **A:** the tray and lid don't overlap. Neither touches the ring, the board, its parts, the battery holder or its cell.
-- **B and E:** their checks were still running when this was written, so they are not confirmed yet. That includes the spare cell's clearance, the magnet pockets, and how E's leverback sits in its slot.
+- **Tray and lid:** in all three they don't overlap, and neither touches the ring, the board, its parts, the battery holder or its cell.
+- **Ring:** it sits on its ledge.
+- **Magnets:** each magnet fits its pocket.
+- **Spare cell:** it touches nothing and lies 0.46 mm below the board's battery holder.
+- **E's leverback:** it stays clear of the tray and lid.
 
 The chains in the renders are drawn, not simulated. Only a print will show:
 

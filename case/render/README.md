@@ -29,6 +29,8 @@ The two `leds-0201` shots belong to the [0201 LED study](../../docs/concepts/led
 
 `remote.sh <host> [shot ...] [--draft]` renders on another computer over SSH, a Windows machine with Blender 5.1 and a faster graphics card, and copies the pictures back to the same places. The host is given each time, so no address is kept here.
 
+`gcode_lines.py <file.gcode> <part>` reads the lines a plain G-code file prints, for one of the [case lids](../../docs/concepts/wear-cases.md#as-lid-as-it-prints), so `render.py` can draw the lid as it prints, a strand per line.
+
 ## What is in the scene
 
 - Each shot is its own Blender scene. Parts, board and materials are shared between them. One Blender unit is 1 cm.

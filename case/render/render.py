@@ -9,7 +9,7 @@ Run case/solidcraft/assembly.py first; it writes the meshes and placements this 
 One Blender unit is 1 cm. Each shot is its own scene in the file and shares its materials
 and meshes with the others. Change colours in MATERIALS and cameras in the shot functions.
 """
-import json, math, sys
+import json, math, struct, sys
 from pathlib import Path
 import bmesh, bpy
 from mathutils import Matrix, Vector, Euler
@@ -892,11 +892,66 @@ def case_contents(scene, key, tray):
         for path in wound_chain(d) if key == 'A' else loose_chain(d): chain(scene, path, tray, False, 'gunmetal', 'curb')
     for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], tray @ mm(x, y, d['top'] - 1.5))
 
-def case_lid(scene, key, at, flipped=True):
+def printed_lines(name):
+    """The lines that the G-code lays down, from gcode_lines.py, each as a strand of plastic: a rectangle with its
+    corners cut, as wide as the line and as tall as its layer, less 5 µm all round, so that neighbours do not share
+    a face. The grooves at the cut corners are what makes a print hazy and shows its lines."""
+    if f'{name} lines' in bpy.data.meshes: return bpy.data.meshes[f'{name} lines']
+    import numpy as np
+    data, at, verts, faces = (DATA / f'necklace-case/{name}-lines.bin').read_bytes(), 0, [], []
+    count = 0
+    while at < len(data):
+        n, z, h = struct.unpack_from('<I2f', data, at)
+        pts = np.frombuffer(data, '<f4', 3 * n, at + 12).reshape(n, 3).astype(float)
+        at += 12 + 12 * n
+        closed = n > 3 and np.hypot(*(pts[0, :2] - pts[-1, :2])) < 1e-3
+        if closed: pts = pts[:-1]; n -= 1
+        xy = pts[:, :2]
+        ahead = np.roll(xy, -1, 0) - np.roll(xy, 1, 0) if closed else np.gradient(xy, axis=0)
+        ahead /= np.maximum(np.linalg.norm(ahead, axis=1), 1e-9)[:, None]
+        side = np.stack([-ahead[:, 1], ahead[:, 0]], 1)
+        a, b, c = pts[:, 2] / 2 - .005, h / 2 - .005, .07
+        # Round the section, anticlockwise: across, then up, from the centre of the line.
+        profile = [(a, b - c), (a - c, b), (c - a, b), (-a, b - c), (-a, c - b), (c - a, -b), (a - c, -b), (a, c - b)]
+        ring = [np.column_stack([xy + side * np.broadcast_to(u, n)[:, None], np.full(n, z) + v]) for u, v in profile]
+        ring = np.stack(ring, 1)                                # n, 8, 3
+        base = count
+        verts.append(ring.reshape(-1, 3))
+        count += 8 * n
+        for i in range(n if closed else n - 1):
+            j = (i + 1) % n
+            for k in range(8):
+                faces.append((base + 8 * i + k, base + 8 * j + k, base + 8 * j + (k + 1) % 8, base + 8 * i + (k + 1) % 8))
+        if not closed:
+            faces.append(tuple(base + k for k in range(8))[::-1])
+            faces.append(tuple(base + 8 * (n - 1) + k for k in range(8)))
+    mesh = bpy.data.meshes.new(f'{name} lines')
+    mesh.from_pydata((np.concatenate(verts) * CM).tolist(), [], faces)
+    mesh.validate()
+    b = bmesh.new()                                             # every strand's faces outwards, for the glass
+    b.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    b.to_mesh(mesh)
+    b.free()
+    if 'printed_red' not in MATERIALS:
+        m = see_through('PETG translucent red, printed lines', (.98, .10, .08), 'clear', 8.)
+        # The lines are fused where they touch, so their faces turn light far less than air would: 1.25 for 1.57.
+        m.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.25
+        m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .08
+        MATERIALS['printed_red'] = m
+    mesh.materials.append(MATERIALS['printed_red'])
+    return mesh
+
+def deep(scene):
+    """Room for light to cross 31 layers of lines and come back."""
+    scene.cycles.max_bounces = scene.cycles.transmission_bounces = scene.cycles.transparent_max_bounces = 160
+    if not DRAFT: scene.cycles.samples = 128                    # each sample costs several times more; the denoiser covers it
+
+def case_lid(scene, key, at, flipped=True, lines=False):
     d = case_info(key)
     folder, name = 'necklace-case', f'{key}-lid'
     lid = at @ (mm(0, 0, d['height']) @ Matrix.Rotation(math.pi, 4, 'Y') if flipped else Matrix())
-    put(scene, f'Case {key} lid', necklace_part(name, red_lid(), folder), lid)
+    put(scene, f'Case {key} lid', printed_lines(name) if lines else necklace_part(name, red_lid(), folder), lid)
     for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], lid @ mm(x, y, d['lid_z'] + 1.5))
     hx, hy = d['hall'][0], d['ring_y'] + d['hall'][1]
     put(scene, 'Sleep magnet', MESHES['magnet2'], lid @ mm(hx, hy, d['sleep'] + .5))
@@ -912,6 +967,25 @@ def wear_case_open(key, name):
     case_lid(s, key, Matrix.Translation((w, .1, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z'))
     backdrop(s, 0, (.62, .62, .60), 26)
     softboxes(s, (0, 0, .8), .85)
+
+def printed_open():
+    """A, open, with its lid as the G-code prints it."""
+    s = shot('necklace-case-A-printed', (-7.5, -12.5, 13.5), (.4, .1, .6), 70, (2000, 1500), 12, glow=2)
+    deep(s)
+    w = case_info('A')['size'][0] * CM / 2 + .35
+    case_tray(s, 'A', Matrix.Translation((-w, 0, 0)) @ Matrix.Rotation(math.radians(-6), 4, 'Z'))
+    case_lid(s, 'A', Matrix.Translation((w, .1, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z'), lines=True)
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (0, 0, .8), .85)
+
+def printed_closed():
+    """A, shut, close up: the pendant seen through the printed lid."""
+    s = shot('necklace-case-A-printed-closed', (-6.8, -11.0, 10.5), (0, .1, .8), 62, (2000, 1500), 16, glow=0)
+    deep(s)
+    case_tray(s, 'A', Matrix())
+    case_lid(s, 'A', Matrix(), flipped=False, lines=True)
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (0, 0, .8), 1.0)
 
 def cases_closed():
     """All three shut, side by side: the pendant and the earring seen through the red lids."""
@@ -1129,7 +1203,7 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single'), 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single'), 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'necklace-case-A-printed': printed_open, 'necklace-case-A-printed-closed': printed_closed, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
