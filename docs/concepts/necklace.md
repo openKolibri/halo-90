@@ -37,11 +37,11 @@ Ring 31 is 30 with a tunnel 4.8 mm wide and 3.0 mm deep, so both pass. Its bar s
 
 In the CAD, it fits the board exactly as 15 does. A cross of two 3 mm links passes through the tunnel without touching, and a flat 4.2 × 1.5 mm link only grazes its chamfered corners. [necklace-31.3mf](../../case/solidcraft/print/necklace-31.3mf) has it alone, and [necklace-31-petg.bgcode](../../case/solidcraft/print/necklace-31-petg.bgcode) is that sliced for PETG on the CORE One: about 3 minutes, 0.5 g.
 
-The case below is still sized for a fine chain. The curb chain would not coil into its chain pocket, so the pocket has to grow before the case suits these chains.
+The case below is still sized for a fine chain. The necklace as made uses ring 23, a jump ring and the curb chain instead; its cases, with a spare cell, are on [their own page](wear-cases.md).
 
 ## The case
 
-A case for one necklace, in the style of the [earring case](../../case/): two halves that close on a lip, two pairs of 5 × 3 mm magnets in opposite corners, and a 2 × 1 mm magnet over the hall sensor so the board goes to sleep when the case is shut. The ring lies in a pocket with the battery below it, a notch at the bottom lets a finger lift it out, and the chain coils in a second pocket above it.
+Set aside for [the cases for the necklace as made](wear-cases.md). A case for one necklace, in the style of the [earring case](../../case/): two halves that close on a lip, two pairs of 5 × 3 mm magnets in opposite corners, and a 2 × 1 mm magnet over the hall sensor so the board goes to sleep when the case is shut. The ring lies in a pocket with the battery below it, a notch at the bottom lets a finger lift it out, and the chain coils in a second pocket above it.
 
 ![The case open, with the ring and chain in the tray and the lid beside it](necklace-case.jpg)
 

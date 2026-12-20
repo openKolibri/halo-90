@@ -798,6 +798,148 @@ def pendant_case(open_lid=True):
     backdrop(s, 0, (.55, .52, .47), 26)
     softboxes(s, (0, 0, .8), .85)
 
+# The storage cases for the necklace as made (ring 23, a jump ring, the curb chain) and for one earring, from
+# solidcraft/necklace_case.py: black PETG trays, translucent red PETG lids, a spare cell under each pendant.
+
+CASES = {}
+
+def case_info(key):
+    if not CASES: CASES.update(json.loads((DATA / 'necklace-case/info.json').read_text()))
+    return CASES[key]
+
+def red_lid():
+    if 'red_lid' not in MATERIALS: MATERIALS['red_lid'] = see_through('PETG translucent red', (.98, .10, .08), 'printed', 3.2)
+    return 'red_lid'
+
+def jump_ring():
+    """A 4 mm jump ring of 0.7 mm wire, in its own axes: its centre at the origin, lying flat."""
+    mesh = bpy.data.meshes.get('Jump ring')
+    if not mesh:
+        b = bmesh.new()
+        rings = [[b.verts.new(((1.65 + .35 * math.cos(u)) * math.cos(t) * CM, (1.65 + .35 * math.cos(u)) * math.sin(t) * CM, .35 * math.sin(u) * CM))
+                  for u in [math.tau * k / 12 for k in range(12)]] for t in [math.tau * i / 48 for i in range(48)]]
+        for i in range(48):
+            for k in range(12): b.faces.new((rings[i][k], rings[(i + 1) % 48][k], rings[(i + 1) % 48][(k + 1) % 12], rings[i][(k + 1) % 12]))
+        for f in b.faces: f.smooth = True
+        mesh = bpy.data.meshes.new('Jump ring')
+        b.to_mesh(mesh)
+        b.free()
+        mesh.materials.append(MATERIALS['gunmetal'])
+    return mesh
+
+# Upright through the loop's hole and leaning 15 degrees down, away from the ring.
+JUMP = Matrix.Translation((.25 * CM, (16.05 + 1.65 * math.cos(math.radians(15))) * CM, (.3 - 1.65 * math.sin(math.radians(15))) * CM)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+
+def put(scene, name, mesh, at):
+    o = bpy.data.objects.new(name, mesh)
+    o.matrix_world = at
+    scene.collection.objects.link(o)
+    return o
+
+def mm(x, y, z): return Matrix.Translation((x * CM, y * CM, z * CM))
+
+def wound_chain(d):
+    """The chain clasped shut and doubled, wound round the pendant: two strands, a little over two and a half turns."""
+    ri, ro, z0 = d['inner'] + 1.85, d['channel'] - 1.85, d['floor'] + .55
+    paths = []
+    for strand in (0, 1):
+        pts = [(.25 + (1 if strand else -1) * 1.2, 18.6, d['board_z'] - .1)]
+        for k in range(1, 400):
+            a = math.radians(90 - 2.6 * k - 7 * strand)                  # side by side, the same way round
+            turn = 2.6 * k / 360
+            r = ri + (ro - ri) * (.5 + .5 * math.cos(math.pi * (turn + strand)))
+            z = max(z0 + 1.15 * turn + .5 * strand, z0) if turn > .15 else d['board_z'] - .1 - (d['board_z'] - z0) * turn / .15
+            pts.append((r * math.cos(a), d['ring_y'] + r * math.sin(a), z))
+        paths.append(pts)
+    return paths
+
+def loose_chain(d):
+    """The chain dropped into the pocket above the pendant: two strands in loose overlapping loops."""
+    top = d['size'][1] / 2 - 4.6
+    bottom = d['ring_y'] + 15.5                                     # clear of the wall round the ring
+    cx, cy = 0, (top + bottom) / 2
+    paths = []
+    for strand in (0, 1):
+        s = 1 if strand else -1
+        pts = [(.25 + s * 1.2, d['ring_y'] + 18.6, d['board_z'] - .1)]
+        for k in range(1, 600):
+            t = math.radians(3.3 * k)
+            w, h = 10.5 - 2.5 * math.sin(t * .37 + strand), (top - bottom) / 2 - .4 - 1.2 * math.cos(t * .53)
+            x, y = cx + s * (w * math.sin(t) + 2.4 * math.sin(t * .21)), cy + h * -math.cos(t) * (1 if k > 10 else k / 10) + 1.4 * math.sin(t * .29)
+            z = d['floor'] + .55 + min(5.5, .75 * t / math.tau + .5 * strand) + .3 * math.sin(t * 1.7)
+            pts.append((x, y, z))
+        paths.append(pts)
+    return paths
+
+LEVERBACK = Matrix(((0, 1, 0, 1.704), (0, 0, 1, 16.16), (1, 0, 0, .3), (0, 0, 0, 1)))   # folded along the ring, as the earring case keeps it
+
+def leverback(scene, root):
+    for part in ('earwire', 'lever', 'rivet'):
+        m = LEVERBACK.copy()
+        m.translation *= CM
+        put(scene, f'Leverback {part}', MESHES[part], root @ m)
+
+def case_contents(scene, key, tray):
+    """The pendant or earring, the jump ring and chain or leverback, the spare cell and the tray's magnets."""
+    d = case_info(key)
+    root = tray @ mm(0, d['ring_y'], d['board_z'])
+    put(scene, 'Ring 23', worn_ring(23).copy(), root).data.materials[0] = MATERIALS['petg_black']
+    add(scene, 'earring-hoop', root, skip=('earringHoop', 'earwire', 'lever', 'rivet'))
+    put(scene, 'Spare cell', MESHES['cell'], tray @ mm(0, d['ring_y'], d['floor'] + .02) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    if key == 'E': leverback(scene, root)
+    else:
+        put(scene, 'Jump ring', jump_ring(), root @ JUMP)
+        for path in wound_chain(d) if key == 'A' else loose_chain(d): chain(scene, path, tray, False, 'gunmetal', 'curb')
+    for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], tray @ mm(x, y, d['top'] - 1.5))
+
+def case_lid(scene, key, at, flipped=True):
+    d = case_info(key)
+    folder, name = 'necklace-case', f'{key}-lid'
+    lid = at @ (mm(0, 0, d['height']) @ Matrix.Rotation(math.pi, 4, 'Y') if flipped else Matrix())
+    put(scene, f'Case {key} lid', necklace_part(name, red_lid(), folder), lid)
+    for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], lid @ mm(x, y, d['lid_z'] + 1.5))
+    hx, hy = d['hall'][0], d['ring_y'] + d['hall'][1]
+    put(scene, 'Sleep magnet', MESHES['magnet2'], lid @ mm(hx, hy, d['sleep'] + .5))
+
+def case_tray(scene, key, at):
+    put(scene, f'Case {key} tray', necklace_part(f'{key}-tray', 'petg_black', 'necklace-case'), at)
+    case_contents(scene, key, at)
+
+def wear_case_open(key, name):
+    s = shot(name, (-7.5, -12.5, 13.5), (.4, .1, .6), 70, (2000, 1500), 12, glow=2)
+    w = case_info(key)['size'][0] * CM / 2 + .35
+    case_tray(s, key, Matrix.Translation((-w, 0, 0)) @ Matrix.Rotation(math.radians(-6), 4, 'Z'))
+    case_lid(s, key, Matrix.Translation((w, .1, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z'))
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (0, 0, .8), .85)
+
+def cases_closed():
+    """All three shut, side by side: the pendant and the earring seen through the red lids."""
+    s = shot('necklace-cases-closed', (0, -17.5, 17.5), (-.3, .2, .5), 40, (2400, 1400), 14, glow=0)
+    for key, x in (('A', -5.0), ('B', 0), ('E', 4.9)):
+        at = Matrix.Translation((x, 0, 0))
+        case_tray(s, key, at)
+        case_lid(s, key, at, flipped=False)
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (0, 0, .8), 1.0)
+
+def case_exploded():
+    """A taken apart, upwards: the tray, the spare cell, the pendant with its chain, and the lid."""
+    s = shot('necklace-case-A-exploded', (-9.5, -13.5, 7.5), (0, 0, 2.0), 62, (1600, 2000), glow=2)
+    d = case_info('A')
+    tray = Matrix()
+    put(s, 'Case A tray', necklace_part('A-tray', 'petg_black', 'necklace-case'), tray)
+    for x, y in d['magnets']: put(s, 'Magnet', MESHES['magnet5'], mm(x, y, d['top'] - 1.5))
+    put(s, 'Spare cell', MESHES['cell'], mm(0, 0, 14) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    root = mm(0, 0, d['board_z'] + 22)
+    put(s, 'Ring 23', worn_ring(23).copy(), root).data.materials[0] = MATERIALS['petg_black']
+    add(s, 'earring-hoop', root, skip=('earringHoop', 'earwire', 'lever', 'rivet'))
+    put(s, 'Jump ring', jump_ring(), root @ JUMP)
+    for path in wound_chain(d): chain(s, [(x, y, z + 22) for x, y, z in path], tray, False, 'gunmetal', 'curb')
+    case_lid(s, 'A', mm(0, 0, 32), flipped=False)
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (0, 0, 2.0), 1.1)
+
 def attachment_case():
     """Two of the holders made to fit the storage case, with their earwires on, in the open tray."""
     s = shot('attachment-case', (-6.5, -14, 17), (0, 0, .7), 70, (2000, 1500), 12, glow=2)
@@ -987,7 +1129,7 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'necklace-case': pendant_case, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single'), 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
@@ -1016,7 +1158,7 @@ if '--build-only' not in ARGS:
     for name in [a for a in ARGS if not a.startswith('-')] or SHOTS:
         s = bpy.data.scenes[name]
         # Pictures of ideas sit beside the documents about them.
-        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment', 'necklace', 'press')) and not DRAFT else out
+        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment', 'necklace', 'press', 'earring-case-single')) and not DRAFT else out
         s.render.filepath = str(folder / f'{name}.jpg')
         bpy.ops.render.render(write_still=True, scene=name)
         print('rendered', name, flush=True)

@@ -4,7 +4,7 @@
 #   ./remote.sh <host> [shot ...] [--draft]
 #
 # The host runs Windows with Blender 5.1 in its usual place and is reached by an SSH key. Run
-# ../solidcraft/assembly.py (and attachment.py, necklace.py, pendant_case.py for their shots) here first:
+# ../solidcraft/assembly.py (and attachment.py, necklace.py, pendant_case.py, necklace_case.py for their shots) here first:
 # this copies the meshes they make, the board and render.py, renders there, and puts the pictures where
 # render.py would have put them. A full run, with no shots named, brings back the rebuilt halo-90.blend too.
 set -euo pipefail
@@ -19,7 +19,8 @@ cd "$repo"
 g=case/solidcraft/generated
 files=(case/render/render.py $g/board.glb $g/parts $g/placements.json)
 [ -d $g/led-study ] && files+=($g/led-study)
-for d in attachment necklace pendant-case press; do [ -d $g/$d ] && files+=($g/$d/*.stl); done
+for d in attachment necklace pendant-case necklace-case press; do [ -d $g/$d ] && files+=($g/$d/*.stl); done
+[ -f $g/necklace-case/info.json ] && files+=($g/necklace-case/info.json)
 tar -czf "$tmp/in.tgz" "${files[@]}"
 ssh -o BatchMode=yes "$host" "(if exist $work rmdir /s /q $work) & mkdir $work"
 scp -q "$tmp/in.tgz" "$host:$work/in.tgz"
