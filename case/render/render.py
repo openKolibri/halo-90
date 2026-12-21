@@ -674,18 +674,37 @@ def ring_necklace(scene, root, chain_on=True):
 
 RAILS = [(x, y) for x in (-18.5, 18.5) for y in (-10, 15)]     # from solidcraft/press_tool.py
 
+def carved(mesh, cutter, name):
+    """A copy of a mesh with a bmesh cut out of it."""
+    o, c = bpy.data.objects.new(name, mesh.copy()), bpy.data.objects.new('Cutter', bpy.data.meshes.new('Cutter'))
+    for x in (o, c): bpy.context.scene.collection.objects.link(x)
+    cutter.to_mesh(c.data); cutter.free()
+    cut = o.modifiers.new('Cut', 'BOOLEAN')
+    cut.operation, cut.object, cut.solver = 'DIFFERENCE', c, 'EXACT'
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier=cut.name)
+    out = o.data
+    for x in (o, c): bpy.data.objects.remove(x)
+    out.name = name
+    return out
+
 def screw():
     """An M3 x 20 socket head screw, its head's underside at z = 0, in mm."""
     mesh = bpy.data.meshes.get('M3 x 20')
     if not mesh:
+        def rod(b, r, z0, z1, segments):
+            bmesh.ops.create_cone(b, segments=segments, cap_ends=True, radius1=r * CM, radius2=r * CM, depth=(z1 - z0) * CM, matrix=Matrix.Translation((0, 0, (z0 + z1) / 2 * CM)))
+        blank, socket, b = bpy.data.meshes.new('M3 head'), bmesh.new(), bmesh.new()
+        rod(b, 2.75, -3, 0, 40)
+        b.to_mesh(blank); b.free()
+        rod(socket, 1.45, -4, -1.4, 6)
+        mesh = carved(blank, socket, 'M3 x 20')
         b = bmesh.new()
-        bmesh.ops.create_cone(b, segments=40, cap_ends=True, radius1=2.75 * CM, radius2=2.75 * CM, depth=3 * CM, matrix=Matrix.Translation((0, 0, -1.5 * CM)))
-        bmesh.ops.create_cone(b, segments=24, cap_ends=True, radius1=1.45 * CM, radius2=1.45 * CM, depth=20 * CM, matrix=Matrix.Translation((0, 0, 10 * CM)))
-        bmesh.ops.create_cone(b, segments=6, cap_ends=True, radius1=1.45 * CM, radius2=1.45 * CM, depth=1.6 * CM, matrix=Matrix.Translation((0, 0, -3 * CM)))
-        for f in b.faces: f.smooth = False
-        mesh = bpy.data.meshes.new('M3 x 20')
-        b.to_mesh(mesh)
-        b.free()
+        b.from_mesh(mesh)
+        rod(b, 1.45, 0, 20, 24)
+        for f in b.faces: f.smooth, f.material_index = False, 0
+        b.to_mesh(mesh); b.free()
+        mesh.materials.clear()
         mesh.materials.append(MATERIALS['black_oxide'])
     return mesh
 
@@ -1170,7 +1189,7 @@ NECKLACE = {}
 
 def necklace_part(name, material='hoop', folder='necklace'):
     """A case made by solidcraft/necklace.py. A plain ring stands in until that has been run."""
-    if name in NECKLACE: return NECKLACE[name]
+    if (folder, name) in NECKLACE: return NECKLACE[folder, name]
     path = DATA / f'{folder}/{name}.stl'
     if not path.exists(): return MESHES['earringHoop']
     before = set(bpy.data.objects)
@@ -1186,10 +1205,10 @@ def necklace_part(name, material='hoop', folder='necklace'):
     b.free()
     mesh.set_sharp_from_angle(angle=math.radians(28))
     mesh.transform(Matrix.Scale(CM, 4))
-    mesh.name = f'Necklace {name}'
+    mesh.name = f'{folder} {name}'
     mesh.materials.clear()
     mesh.materials.append(MATERIALS[material])
-    NECKLACE[name] = mesh
+    NECKLACE[folder, name] = mesh
     return mesh
 
 def rising(x, y, z, start, length=75, steep=72):
@@ -1341,7 +1360,96 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'necklace-case-C': slide_open, 'necklace-case-C-shut': slide_shut, **{f'necklace-case-C-field-{o}': lambda o=o: field_shot(o) for o in (10, 3, 0)}, 'necklace-case-C-snap': snap_scene, 'necklace-case-C-apart': slide_apart, 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single'), 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'necklace-case-A-printed': printed_open, 'necklace-case-A-printed-closed': printed_closed, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+# solidcraft/magnet_press.py: a press for the small magnets in the storage case's lid.
+SPOTS, FLUSH = ((-.2, -13.8), (.2, 13.8)), 4.3
+
+def halved(mesh, side=1):
+    """The half of a mesh on one side of x = 0, closed over the cut: `side` 1 cuts x > 0 away."""
+    name = f'{mesh.name}, cut'
+    if name in bpy.data.meshes: return bpy.data.meshes[name]
+    b = bmesh.new()
+    bmesh.ops.create_cube(b, size=20, matrix=Matrix.Translation((10 * side, 0, 0)))
+    return carved(mesh, b, name)
+
+def insert():
+    """A heat-set M3 insert, 4.6 x 5.5 mm, its lower end at z = 0."""
+    mesh = bpy.data.meshes.get('M3 insert')
+    if mesh: return mesh
+    b, rings, n = bmesh.new(), [], 48
+    for r, z in ((1.45, 0), (2.05, 0), (2.3, .4), (2.3, 2.2), (1.95, 2.4), (1.95, 3.1), (2.3, 3.3), (2.3, 5.1), (2.05, 5.5), (1.45, 5.5)):
+        rings.append([b.verts.new((r * CM * math.cos(i * math.tau / n), r * CM * math.sin(i * math.tau / n), z * CM)) for i in range(n)])
+    for a, c in zip(rings, rings[1:] + rings[:1]):
+        for i in range(n): b.faces.new((a[i], a[(i + 1) % n], c[(i + 1) % n], c[i]))
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    mesh = bpy.data.meshes.new('M3 insert')
+    b.to_mesh(mesh); b.free()
+    mesh.materials.append(principled('Brass', (.80, .56, .22), .28, 1.))
+    return mesh
+
+def magnet_press(scene, root, slid=0., tips=(FLUSH, FLUSH), magnets=(FLUSH, FLUSH), cut=False):
+    """The magnet press with a lid in it. The bridge is `slid` mm out, the screws' points are `tips` mm up and the small
+    magnets' tops `magnets` mm up. A screw pressing lifts the bridge against its rails."""
+    half = halved if cut else (lambda m, side=1: m)
+    folder = 'magnet-press'
+    lift = .25 if not slid else 0
+    put(scene, 'Magnet press base', half(necklace_part('base', 'tool_base', folder)), root)
+    over = root @ mm(0, -slid, lift)
+    put(scene, 'Magnet press bridge', half(necklace_part('bridge', 'tool_top', folder)), over)
+    green = tinted_case('Console green', 'printed')['caseTop']
+    put(scene, 'Case lid', half(MESHES[green], -1), root @ mm(0, 0, 16.4) @ Matrix.Rotation(math.pi, 4, 'Y'))
+    for (x, y), tip, top in zip(SPOTS, tips, magnets):
+        if cut: x = .03                              # just proud of the cut, so their edges show
+        put(scene, 'Magnet under the lid', MESHES['magnet5'], root @ mm(x, y, -2.1))
+        put(scene, 'Small magnet', MESHES['magnet2'], root @ mm(x, y, top - .5))
+        put(scene, 'Insert', half(insert()), over @ mm(x, y, 13.0))
+        up = root @ mm(x, y - slid, tip + 20)
+        put(scene, 'M3 x 20', screw(), up @ Matrix.Rotation(math.pi, 4, 'X'))
+        put(scene, 'Knob', half(necklace_part('knob', 'tool_base', folder)), up @ mm(0, 0, -1.2))
+
+def magnet_press_open():
+    s = see_through_shot('press-magnets', (-3.5, -20, 16.5), (2.0, -.3, .5), 56, (2000, 1500), 14)
+    magnet_press(s, Matrix.Rotation(math.radians(74), 4, 'Z'), slid=52, tips=(9.6, 9.6), magnets=(4.55, 4.55))
+    backdrop(s, -.64, (.62, .62, .60), 30)
+    softboxes(s, (1, 0, .6), 1.0)
+
+def magnet_press_closed():
+    s = see_through_shot('press-magnets-closed', (-7.5, -12.5, 9.5), (.2, -.2, .5), 52, (2000, 1500), 14)
+    magnet_press(s, Matrix.Rotation(math.radians(74), 4, 'Z'))
+    backdrop(s, -.64, (.62, .62, .60), 30)
+    softboxes(s, (0, 0, .8), 1.0)
+
+def tweezers(scene, at, heading, slope):
+    """A pair of plastic tweezers with their points either side of `at`."""
+    a, e = math.radians(heading), math.radians(slope)
+    way = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
+    side = Vector((-math.sin(a), math.cos(a), 0))
+    b = bmesh.new()
+    for s in (-1, 1):
+        arm = way * 90 + side * s * 5
+        where = Matrix.Translation((Vector(at) + side * s * 1.35 + arm / 2) * CM) @ arm.to_track_quat('Z', 'X').to_matrix().to_4x4()
+        bmesh.ops.create_cone(b, segments=32, cap_ends=True, radius1=.35 * CM, radius2=2.2 * CM, depth=arm.length * CM, matrix=where)
+    for f in b.faces: f.smooth = len(f.verts) == 4
+    mesh = bpy.data.meshes.new('Tweezers')
+    b.to_mesh(mesh); b.free()
+    mesh.materials.append(principled('Tweezers, white plastic', (.78, .78, .76), .4))
+    put(scene, 'Tweezers', mesh, Matrix())
+
+def magnet_press_reach():
+    """Both screws up, seen from the lid's end, with tweezers on the nearer magnet."""
+    s = see_through_shot('press-magnets-reach', (-5.2, -12.5, 9.6), (0, -.75, .75), 82, (2000, 1500), 22)
+    magnet_press(s, Matrix(), tips=(9.4, 9.4), magnets=(4.55, 4.55))
+    tweezers(s, (-.2, -13.8, 4.5), -72, 38)
+    backdrop(s, -.64, (.62, .62, .60), 30)
+    softboxes(s, (0, 0, .8), 1.0)
+
+def magnet_press_section():
+    """Cut through the middle: one screw still up, the other with its magnet home."""
+    s = see_through_shot('press-magnets-section', (1.2, -20, 6.2), (0, 0, 1.05), 72, (2200, 1200), 20)
+    magnet_press(s, Matrix.Rotation(-math.pi / 2, 4, 'Z'), tips=(9.3, FLUSH), magnets=(4.55, FLUSH), cut=True)
+    backdrop(s, -.64, (.62, .62, .60), 30)
+    softboxes(s, (0, 0, .8), 1.0)
+
+SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'press-magnets': magnet_press_open, 'press-magnets-closed': magnet_press_closed, 'press-magnets-section': magnet_press_section, 'press-magnets-reach': magnet_press_reach, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'necklace-case-C': slide_open, 'necklace-case-C-shut': slide_shut, **{f'necklace-case-C-field-{o}': lambda o=o: field_shot(o) for o in (10, 3, 0)}, 'necklace-case-C-snap': snap_scene, 'necklace-case-C-apart': slide_apart, 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single'), 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'necklace-case-A-printed': printed_open, 'necklace-case-A-printed-closed': printed_closed, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
