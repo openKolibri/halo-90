@@ -368,7 +368,7 @@ def video():
         for k in range(int(1.3 * FPS)): shutil.copy(f'{tmp}/{total - 1:04d}.png', f'{tmp}/{total + k:04d}.png')
         run = lambda *a: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{tmp}/%04d.png', *a], check=True)
         run('-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(DOCS / f'{FILM}.mp4'))
-        run('-vf', 'fps=15,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle', str(DOCS / f'{FILM}.gif'))
+        run('-vf', 'fps=12,scale=600:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle', str(DOCS / f'{FILM}.gif'))
 
 if __name__ == '__main__':
     if 'snap' in sys.argv: snap(); sys.exit()

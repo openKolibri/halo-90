@@ -90,12 +90,28 @@ The field of all five magnets, calculated with the lid at different places. The 
 - **An unusually sensitive sensor:** in the open tray, the tray's own two magnets leave about 12 gauss at the hall sensor. A typical sensor wakes below 25, but the datasheet allows one that needs less than 10. That board would stay asleep until it is lifted out.
 - **Chain:** at the worst corner of the well, the pull on a steel link is about 2 % of its weight. Beside a magnet in A's channel it is about 100 times its weight, which is why the chain sticks there.
 
+#### The snap, in slow motion
+
+![The lid pushed, then pulled shut by its magnets, with their field lines, the pull and the speed](necklace-case-C-snap.gif)
+
+There is a [sharper video](necklace-case-C-snap.mp4) too. A hand pushes the lid at 30 mm/s, shown 4 times slower than life. The magnets take over at about 15 mm, where their pull passes the friction, and the rest is 40 times slower: about 0.11 s until it is shut. The last 6 mm are then shown again, 400 times slower.
+
+- **Acceleration:** the pull grows more than tenfold over the last 5 mm, so nearly all the speed comes at the very end. The 8 g lid hits the stop at about 1.5 m/s.
+- **Bounce:** the lid bounces back by about 0.2 mm and settles within 2 ms.
+- **LEDs:** the sensor looks every 50 ms, so the board usually goes dark just after the lid is shut, not during the snap.
+
+The motion is calculated from the pull above, the lid's sliced weight and its magnets, with the tray held still. Two numbers are assumed, not measured: friction of 0.3, and a bounce that keeps 0.3 of the speed. With friction from 0.2 to 0.5 the lid still hits at about 1.5 m/s, but the magnets take over anywhere from 17 to 13 mm. A tight or rough slide would change this more.
+
 The field leaves out steel: the battery cans, the chain and the jump ring would each bend the lines near them. The magnets are taken as N35 at full strength. The formula agrees with a separate sum over point charges to 0.01 %. [magnet_field.py](../../case/render/magnet_field.py) calculates it all:
 
 ```bash
-alias py=/Applications/FreeCAD.app/Contents/Resources/bin/python      # needs numpy and matplotlib
+alias py=/Applications/FreeCAD.app/Contents/Resources/bin/python      # needs numpy and matplotlib, and ffmpeg for the video
 py case/render/magnet_field.py
 case/render/remote.sh <host> necklace-case-C-field-10 necklace-case-C-field-3 necklace-case-C-field-0
+
+py case/render/magnet_field.py snap                                  # the motion, and the field in each picture
+case/render/remote.sh <host> necklace-case-C-snap --film
+py case/render/magnet_field.py video
 ```
 
 ### Magnets go in during the print
