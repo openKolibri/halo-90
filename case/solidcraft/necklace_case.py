@@ -83,8 +83,19 @@ DESIGNS = {
     # plane 0.11 mm beyond the loop's centre, from 0.35 to 15.5 mm along +x and 5.8 mm below the board's back to
     # 4.7 mm above it, its lever 6.1 mm below. The slot is the earring case's: 2.77 mm wide.
     'E': dict(name='Single earring', W=38, L=37, AT=(3, 2.5), CORNER='bottom left', ROUND=6.5, TRIM=7, RING_Y=0., INNER=14.2,
-              MAGNETS=[(16.35, -10.35), (-10.35, 15.35)], NOTCHES=[(-7.4, -7.4)], SLOT=(-.5, 17.6, 16.46, 1.39)),
+              MAGNETS=[(16.35, -10.35), (-10.35, 15.35)], NOTCHES=[(-7.4, -7.4)], SLOT=(-.5, 17.6, 16.46, 1.39),
+              SEALED=True, HEIGHT=LID_Z + 4.2),
 }
+# E's magnets are dropped in while it prints and sealed in, as in C. They lie flat, 0.4 mm of plastic between each and the
+# seam: a round hole 0.3 mm wider than the magnet, and three ribs that grip its rim. The ribs stop short and end in a
+# point, so the magnet drops in part way and is then pushed down. Every height is on a 0.2 mm layer line as it prints.
+# The tray's two go in one each way up: the same way up, they leave 17 gauss at the hall sensor in the open tray, not 4.
+SEAL, SEALED_ROOM = .4, 3.2             # plastic over the magnet; the hole's depth, 0.2 mm more than the magnet
+SEALED = (2.65, 2.45, .4, 1.8, .5)      # the hole's radius, the radius inside the ribs, the ribs' own, their height, their points'
+SLEEP_ROOM = (1.3, 1.2)                 # the 2 x 1 mm magnet's hole: radius and depth
+SEALED_TRAY = [(round(TOP - SEAL, 3), 'Push both 5x3 magnets right down, one each way up')]
+SEALED_LID = [(round(LID_Z + 4.2 - CEILING - SEAL, 3), 'Drop in the 2x1 magnet'),
+              (round(4.2 - SEAL, 3), 'Push both 5x3 magnets right down, the face that sticks to the tray up')]
 WIRE = (-6.1, 4.7)                      # the leverback's lowest and highest points, from the board's back
 
 def shapes(d):
@@ -119,13 +130,16 @@ def tray(d):
     cyl('Spare cell', SPARE_R, FLOOR, SPARE - FLOOR + .1, y=d['RING_Y'])
     # Down to the spare cell, to lift the pendant and then the cell out.
     for i, (x, y) in enumerate(d['NOTCHES']): cyl(f'Finger notch {i}', 3, FLOOR + 1.2, TOP - FLOOR, x=x, y=y)
-    for i, (x, y) in enumerate(d['MAGNETS']): cyl(f'Magnet {i}', 2.525, TOP - 3, 4, x=x, y=y)
+    for i, (x, y) in enumerate(d['MAGNETS']):
+        if d.get('SEALED'): sealed(f'Magnet {i}', x, y, TOP - SEAL - SEALED_ROOM, 1)
+        else: cyl(f'Magnet {i}', 2.525, TOP - 3, 4, x=x, y=y)
     ax, ay = d.get('AT', (0, 0))
     box('Thumb notch', ax - 7, ay - d['L'] / 2 - 1, SPLIT - 1.3, 14, 2, 1.4)                        # a fingernail under the lid
 
 def lid(d):
     outline, ring, chain = shapes(d)
-    loft('Lid', outline, [(SPLIT, 0), (HEIGHT - BEVEL, 0), (HEIGHT, BEVEL)], body_name=f'Necklace case {d["key"]} lid')
+    high = d.get('HEIGHT', HEIGHT)
+    loft('Lid', outline, [(SPLIT, 0), (high - BEVEL, 0), (high, BEVEL)], body_name=f'Necklace case {d["key"]} lid')
     slab('Lip room', outline, SKIN - FIT, SPLIT - 1, LID_Z)
     if 'CHANNEL' in d: cyl('Over the channel', d['CHANNEL'], LID_Z - .1, CEILING - LID_Z + .1, y=d['RING_Y'])
     elif 'SLOT' in d:
@@ -135,8 +149,24 @@ def lid(d):
     else:
         slab('Over the pocket', chain, 0, LID_Z - .1, CEILING)
         slab('Over the ring', ring, 0, LID_Z - .1, CEILING)
+    if d.get('SEALED'):
+        for i, (x, y) in enumerate(d['MAGNETS']): sealed(f'Magnet {i}', x, y, LID_Z + SEAL + SEALED_ROOM, -1)
+        cyl('Sleep magnet', SLEEP_ROOM[0], CEILING + SEAL, SLEEP_ROOM[1], x=HALL[0], y=d['RING_Y'] + HALL[1])
+        return
     for i, (x, y) in enumerate(d['MAGNETS']): pocket(f'Magnet {i}', 5, x, y, LID_Z)
     pocket('Sleep magnet', 2, HALL[0], d['RING_Y'] + HALL[1], CEILING)
+
+def sealed(name, x, y, floor, up):
+    """A closed hole for a 5 x 3 mm magnet lying flat. `floor` is the end it is pushed down to, and `up` is 1 if the part
+    prints the way it is drawn, or -1 if it prints upside down."""
+    wide, inner, rib, high, point = SEALED
+    cyl(name, wide, min(floor, floor + up * SEALED_ROOM), SEALED_ROOM, x=x, y=y)
+    for k in range(3):
+        a = math.radians(90 + 120 * k)
+        at = round(x + (inner + rib) * math.cos(a), 4), round(y + (inner + rib) * math.sin(a), 4)
+        cyl(f'{name} rib {k}', rib, min(floor - up * .1, floor + up * high), high + .1, 'join', x=at[0], y=at[1])
+        ends = (rib, .15) if up > 0 else (.15, rib)
+        primitive('cone', f'{name} rib point {k}', 'join', radius=ends[0], top_radius=ends[1], base=[*at, min(floor + up * high, floor + up * (high + point))], height=point)
 
 def pocket(name, size, x, y, mouth):
     """A pocket for a magnet, opening downwards at `mouth`, with three crush ribs and a lead-in."""
@@ -159,11 +189,14 @@ FOOT, LIP_Z = 4.2, 4.4                  # the tray's foot runs under the lip
 LEAN, SLACK = 1.6, .2                   # how far the walls lean over the lid, and the room at its edges
 WALL = 1.7                              # the wall outside the lid, where it is thinnest
 SKIN_M = .6                             # plastic on each side of the seam between the closing magnets
-SLOT, TRAY_SLOT = (5.4, 3.35), (5.25, 3.2)  # slots for a 5 x 3 mm magnet on its edge; 0.35 mm of room was loose in the tray
+SLOT, TRAY_SLOT = (5.4, 3.35), (5.25, 3.1)  # slots for a 5 x 3 mm magnet on its edge
+# In the tray, 0.35 mm of room was loose and 0.2 mm still rattled. Now a rib on each side of the slot grips the magnet's
+# rim. The ribs stop just above its widest point, so it drops in freely and only the last millimetre has to be pushed.
+GRIP = (.4, 4.9, 3.1)                   # the ribs' radius, the gap between them, and their height from the slot's bottom
 LIP_MAGNET, TRAY_MAGNET = (5., 10.2), (5.2, 10.4)       # the slots in the lip and in the tray, from bottom to top, both closed
 SLEEP_HOLE = (1.3, UNDER + .4, UNDER + 1.6)  # radius, and from the mouth, which two layers close, to the far end
 PAUSES = [(round(SLIDE_TOP - SLEEP_HOLE[1], 3), 'Drop in the 2x1 magnet'), (round(SLIDE_TOP - LIP_MAGNET[0], 3), 'Drop in both 5x3 magnets, same way round')]
-TRAY_PAUSES = [(TRAY_MAGNET[1], 'Drop in both 5x3 magnets, the way the lid pulls them')]
+TRAY_PAUSES = [(TRAY_MAGNET[1], 'Push both 5x3 magnets right down, the way the lid pulls them')]
 
 def slide_shapes(d):
     end = d['END'] - d['LIP']
@@ -186,6 +219,9 @@ def slide_tray(d):
     cyl('Spare cell', SPARE_R, FLOOR, SPARE - FLOOR + .1, y=y)
     for i, (x, v) in enumerate(d['NOTCHES']): cyl(f'Finger notch {i}', 3, FLOOR + 1.2, LEDGE - FLOOR, x=x, y=v)
     for s in (1, -1): box(f'Magnet slot {s}', s * d['MAGNET_X'] - TRAY_SLOT[0] / 2, end + SKIN_M, TRAY_MAGNET[0], *TRAY_SLOT, TRAY_MAGNET[1] - TRAY_MAGNET[0])
+    r, gap, high = GRIP
+    for s in (1, -1):
+        for t in (1, -1): cyl(f'Magnet rib {s} {t}', r, TRAY_MAGNET[0] - .1, high + .1, 'join', x=s * d['MAGNET_X'] + t * (gap / 2 + r), y=end + SKIN_M + TRAY_SLOT[1] / 2)
 
 def slide_lid(d):
     outline, along, ring, chain = slide_shapes(d)
@@ -225,12 +261,16 @@ if __name__ == '__main__':
     import plate
     with ProcessPoolExecutor(4) as pool: list(pool.map(make, [k for k in keys for _ in 'tl'], ['tray', 'lid'] * len(keys)))
     for key in keys:
-        flipped(f'{key}-lid', SLIDE_TOP if key == 'C' else HEIGHT)
+        flipped(f'{key}-lid', SLIDE_TOP if key == 'C' else DESIGNS[key].get('HEIGHT', HEIGHT))
         stem, what = ('earring-case-single', 'Single earring case') if key == 'E' else (f'necklace-case-{key}', f'Necklace case {key}')
-        plate.lay_out([[f'{key}-tray']], OUT, ROOT / f'print/{stem}-tray.3mf', {f'{key}-tray': f'{what} tray'}, TRAY_PAUSES if key == 'C' else ())
-        plate.lay_out([[f'{key}-lid-print']], OUT, ROOT / f'print/{stem}-lid.3mf', {f'{key}-lid-print': f'{what} lid'}, PAUSES if key == 'C' else ())
-    info = {k: dict(ring_y=d['RING_Y'], board_z=BOARD_Z, magnets=d['MAGNETS'], hall=HALL, sleep=SLEEP, lid_z=LID_Z, height=HEIGHT,
+        plate.lay_out([[f'{key}-tray']], OUT, ROOT / f'print/{stem}-tray.3mf', {f'{key}-tray': f'{what} tray'}, {'C': TRAY_PAUSES, 'E': SEALED_TRAY}.get(key, ()))
+        if key == 'C': plate.lay_out([['C-tray'] * 2] * 2, OUT, ROOT / f'print/{stem}-tray-x4.3mf', pauses=TRAY_PAUSES)
+        plate.lay_out([[f'{key}-lid-print']], OUT, ROOT / f'print/{stem}-lid.3mf', {f'{key}-lid-print': f'{what} lid'}, {'C': PAUSES, 'E': SEALED_LID}.get(key, ()))
+    info = {k: dict(ring_y=d['RING_Y'], board_z=BOARD_Z, magnets=d['MAGNETS'], hall=HALL, sleep=SLEEP, lid_z=LID_Z, height=d.get('HEIGHT', HEIGHT),
                     top=TOP, floor=FLOOR, spare=SPARE, slot=d.get('SLOT'), wire=WIRE, channel=d.get('CHANNEL'), inner=d['INNER'], size=[d['W'], d['L']]) for k, d in DESIGNS.items()}
+    # The middles of E's sealed magnets, each pushed down as it printed; `sleep` is the 2 x 1 mm one's lower face.
+    info['E'].update(magnet_z=[TOP - SEAL - SEALED_ROOM + 1.5, LID_Z + SEAL + SEALED_ROOM - 1.5], sleep=CEILING + SEAL + SLEEP_ROOM[1] - 1,
+                     pauses=[TOP - SEAL, LID_Z + SEAL])
     d = SLIDE
     end, x = d['END'], d['MAGNET_X']
     info['C'] = dict(ring_y=d['RING_Y'], board_z=BOARD_Z, hall=HALL, sleep=SLEEP_HOLE[2] - 1, lid_z=UNDER, height=SLIDE_TOP, top=LEDGE,

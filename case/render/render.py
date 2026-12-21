@@ -408,6 +408,7 @@ def shot(name, at, target, lens=85, size=(2000, 1500), fstop=None, glow=0., expo
     scene.render.resolution_percentage = 45 if DRAFT else 100
     scene.render.image_settings.file_format = 'JPEG'
     scene.render.image_settings.quality = 92
+    scene.render.use_stamp_filename = False              # or the picture carries this computer's path
     scene.view_settings.view_transform = 'AgX'
     scene.view_settings.look = 'AgX - Medium High Contrast'
     scene.view_settings.exposure = exposure
@@ -909,7 +910,7 @@ def case_contents(scene, key, tray):
     else:
         put(scene, 'Jump ring', jump_ring(), root @ JUMP)
         for path in wound_chain(d) if key == 'A' else loose_chain(d): chain(scene, path, tray, False, 'gunmetal', 'curb')
-    for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], tray @ mm(x, y, d['top'] - 1.5))
+    for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], tray @ mm(x, y, d.get('magnet_z', [d['top'] - 1.5])[0]))
     for at in d.get('tray_magnets', ()): put(scene, 'Magnet', MESHES['magnet5'], tray @ mm(*at) @ ON_EDGE)
 
 ON_EDGE = Matrix.Rotation(math.pi / 2, 4, 'X')                  # case C's closing magnets face along the slide
@@ -977,7 +978,7 @@ def case_lid(scene, key, at, flipped=True, lines=False):
     folder, name = 'necklace-case', f'{key}-lid'
     lid = at @ (mm(0, 0, d['height']) @ Matrix.Rotation(math.pi, 4, 'Y') if flipped else Matrix())
     put(scene, f'Case {key} lid', printed_lines(name) if lines else necklace_part(name, red_lid(), folder), lid)
-    for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], lid @ mm(x, y, d['lid_z'] + 1.5))
+    for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], lid @ mm(x, y, d.get('magnet_z', [0, d['lid_z'] + 1.5])[1]))
     for c in d.get('lid_magnets', ()): put(scene, 'Magnet', MESHES['magnet5'], lid @ mm(*c) @ ON_EDGE)
     hx, hy = d['hall'][0], d['ring_y'] + d['hall'][1]
     put(scene, 'Sleep magnet', MESHES['magnet2'], lid @ mm(hx, hy, d['sleep'] + .5))
@@ -986,8 +987,8 @@ def case_tray(scene, key, at):
     put(scene, f'Case {key} tray', necklace_part(f'{key}-tray', 'petg_black', 'necklace-case'), at)
     case_contents(scene, key, at)
 
-def wear_case_open(key, name):
-    s = shot(name, (-7.5, -12.5, 13.5), (.4, .1, .6), 70, (2000, 1500), 12, glow=2)
+def wear_case_open(key, name, target=(.4, .1, .6), lens=70):
+    s = shot(name, (-7.5, -12.5, 13.5), target, lens, (2000, 1500), 12, glow=2)
     w = case_info(key)['size'][0] * CM / 2 + .35
     case_tray(s, key, Matrix.Translation((-w, 0, 0)) @ Matrix.Rotation(math.radians(-6), 4, 'Z'))
     case_lid(s, key, Matrix.Translation((w, .1, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z'))
@@ -1143,6 +1144,48 @@ def printed_closed():
     case_lid(s, 'A', Matrix(), flipped=False, lines=True)
     backdrop(s, 0, (.62, .62, .60), 26)
     softboxes(s, (0, 0, .8), 1.0)
+
+def single_shut():
+    """E shut: the earring, and the magnets sealed in the lid, seen through it."""
+    s = shot('earring-case-single-shut', (4.2, -11.0, 15.0), (.2, .15, .8), 92, (2000, 1500), 14, glow=0)
+    turn = Matrix.Rotation(math.radians(12), 4, 'Z')
+    case_tray(s, 'E', turn)
+    case_lid(s, 'E', turn, flipped=False)
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (0, 0, .8), 1.0)
+
+def without(mesh, name, middle, size, turn=0.):
+    """A mesh with a box cut out of it: its middle and size in mm, turned `turn` degrees about z."""
+    b = bmesh.new()
+    where = mm(*middle) @ Matrix.Rotation(math.radians(turn), 4, 'Z') @ Matrix.Diagonal([v * CM for v in size]).to_4x4()
+    bmesh.ops.create_cube(b, size=1, matrix=where)
+    return carved(mesh, b, f'{mesh.name}, {name}')
+
+def single_paused():
+    """E's tray and lid as they stand on the printer when it stops for the 5 x 3 mm magnets: one in, one on its way."""
+    s = shot('earring-case-single-pause', (-7.0, -12.5, 14.5), (-.05, .1, .7), 82, (2000, 1500), 14)
+    d, w = case_info('E'), 2.35
+    tray = Matrix.Translation((-w, 0, 0)) @ Matrix.Rotation(math.radians(-6), 4, 'Z')
+    lid = Matrix.Translation((w, .1, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z') @ mm(0, 0, d['height']) @ Matrix.Rotation(math.pi, 4, 'Y')
+    for part, at, colour, stop, up, z in (('tray', tray, 'petg_black', d['pauses'][0], 1, d['magnet_z'][0]), ('lid', lid, red_lid(), d['pauses'][1], -1, d['magnet_z'][1])):
+        whole = necklace_part(f'E-{part}', colour, 'necklace-case')
+        put(s, f'Case E {part}, paused', without(whole, 'paused', (0, 0, stop + up * 20), (90, 90, 40)), at)
+        for (x, y), high in zip(d['magnets'], (0, 8)): put(s, 'Magnet', MESHES['magnet5'], at @ mm(x, y, z + up * high))
+    put(s, 'Sleep magnet', MESHES['magnet2'], lid @ mm(d['hall'][0], d['ring_y'] + d['hall'][1], d['sleep'] + .5))
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (0, 0, .8), .85)
+
+def single_sealed():
+    """E shut, its front right corner cut off through the middle of the magnets there."""
+    s = shot('earring-case-single-sealed', (9.0, -11.6, 4.6), (1.60, -1.0, .86), 170, (2000, 1500), 32, glow=0)
+    d = case_info('E')
+    x, y = d['magnets'][0]
+    out = (x + 20 / math.sqrt(2), y - 20 / math.sqrt(2), 8)         # the box starts at the magnets' middle
+    for part, colour in (('tray', 'petg_black'), ('lid', red_lid())):
+        put(s, f'Case E {part}, cut', without(necklace_part(f'E-{part}', colour, 'necklace-case'), 'cut', out, (40, 90, 40), -45), Matrix())
+    for z in d['magnet_z']: put(s, 'Magnet', MESHES['magnet5'], mm(x, y, z))
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (1.6, -1.0, .8), 1.0)
 
 def cases_closed():
     """All three shut, side by side: the pendant and the earring seen through the red lids."""
@@ -1449,7 +1492,7 @@ def magnet_press_section():
     backdrop(s, -.64, (.62, .62, .60), 30)
     softboxes(s, (0, 0, .8), 1.0)
 
-SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'press-magnets': magnet_press_open, 'press-magnets-closed': magnet_press_closed, 'press-magnets-section': magnet_press_section, 'press-magnets-reach': magnet_press_reach, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'necklace-case-C': slide_open, 'necklace-case-C-shut': slide_shut, **{f'necklace-case-C-field-{o}': lambda o=o: field_shot(o) for o in (10, 3, 0)}, 'necklace-case-C-snap': snap_scene, 'necklace-case-C-apart': slide_apart, 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single'), 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'necklace-case-A-printed': printed_open, 'necklace-case-A-printed-closed': printed_closed, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'press-magnets': magnet_press_open, 'press-magnets-closed': magnet_press_closed, 'press-magnets-section': magnet_press_section, 'press-magnets-reach': magnet_press_reach, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'necklace-case-C': slide_open, 'necklace-case-C-shut': slide_shut, **{f'necklace-case-C-field-{o}': lambda o=o: field_shot(o) for o in (10, 3, 0)}, 'necklace-case-C-snap': snap_scene, 'necklace-case-C-apart': slide_apart, 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single', (-.05, -.15, .5), 80), 'earring-case-single-shut': single_shut, 'earring-case-single-pause': single_paused, 'earring-case-single-sealed': single_sealed, 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'necklace-case-A-printed': printed_open, 'necklace-case-A-printed-closed': printed_closed, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
