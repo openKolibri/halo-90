@@ -89,9 +89,10 @@ DESIGNS = {
 # E's magnets are dropped in while it prints and sealed in, as in C. They lie flat, 0.4 mm of plastic between each and the
 # seam: a round hole 0.3 mm wider than the magnet, and three ribs that grip its rim. The ribs stop short and end in a
 # point, so the magnet drops in part way and is then pushed down. Every height is on a 0.2 mm layer line as it prints.
+# In the first print the ribs pressed twice as hard, and one magnet stopped short of the bottom.
 # The tray's two go in one each way up: the same way up, they leave 17 gauss at the hall sensor in the open tray, not 4.
 SEAL, SEALED_ROOM = .4, 3.2             # plastic over the magnet; the hole's depth, 0.2 mm more than the magnet
-SEALED = (2.65, 2.45, .4, 1.8, .5)      # the hole's radius, the radius inside the ribs, the ribs' own, their height, their points'
+SEALED = (2.65, 2.475, .4, 1.8, .5)     # the hole's radius, the radius inside the ribs, the ribs' own, their height, their points'
 SLEEP_ROOM = (1.3, 1.2)                 # the 2 x 1 mm magnet's hole: radius and depth
 SEALED_TRAY = [(round(TOP - SEAL, 3), 'Push both 5x3 magnets right down, one each way up')]
 SEALED_LID = [(round(LID_Z + 4.2 - CEILING - SEAL, 3), 'Drop in the 2x1 magnet'),
@@ -156,11 +157,11 @@ def lid(d):
     for i, (x, y) in enumerate(d['MAGNETS']): pocket(f'Magnet {i}', 5, x, y, LID_Z)
     pocket('Sleep magnet', 2, HALL[0], d['RING_Y'] + HALL[1], CEILING)
 
-def sealed(name, x, y, floor, up):
+def sealed(name, x, y, floor, up, room=SEALED_ROOM):
     """A closed hole for a 5 x 3 mm magnet lying flat. `floor` is the end it is pushed down to, and `up` is 1 if the part
     prints the way it is drawn, or -1 if it prints upside down."""
     wide, inner, rib, high, point = SEALED
-    cyl(name, wide, min(floor, floor + up * SEALED_ROOM), SEALED_ROOM, x=x, y=y)
+    cyl(name, wide, min(floor, floor + up * room), room, x=x, y=y)
     for k in range(3):
         a = math.radians(90 + 120 * k)
         at = round(x + (inner + rib) * math.cos(a), 4), round(y + (inner + rib) * math.sin(a), 4)

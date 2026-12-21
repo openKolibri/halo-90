@@ -5,7 +5,7 @@
 #   ./remote.sh <host> necklace-case-C-snap --film [--draft]      the pictures of the film, into generated/film
 #
 # The host runs Windows with Blender 5.1 in its usual place and is reached by an SSH key. Run
-# ../solidcraft/assembly.py (and attachment.py, necklace.py, pendant_case.py, necklace_case.py, magnet_press.py for their shots) here first:
+# ../solidcraft/assembly.py (and attachment.py, necklace.py, pendant_case.py, necklace_case.py, magnet_press.py, magnet_jaws.py for their shots) here first:
 # this copies the meshes they make, the board and render.py, renders there, and puts the pictures where
 # render.py would have put them. A full run, with no shots named, brings back the rebuilt halo-90.blend too.
 set -euo pipefail
@@ -20,7 +20,7 @@ cd "$repo"
 g=case/solidcraft/generated
 files=(case/render/render.py $g/board.glb $g/parts $g/placements.json)
 [ -d $g/led-study ] && files+=($g/led-study)
-for d in attachment necklace pendant-case necklace-case press magnet-press; do [ -d $g/$d ] && files+=($g/$d/*.stl); done
+for d in attachment necklace pendant-case necklace-case press magnet-press magnet-jaws; do [ -d $g/$d ] && files+=($g/$d/*.stl); done
 for f in info C-field; do [ -f $g/necklace-case/$f.json ] && files+=($g/necklace-case/$f.json); done     # C-field from magnet_field.py
 case " $* " in *' --film '*) files+=($g/necklace-case/C-snap.npz) ;; esac
 for f in $g/necklace-case/*-lines.bin; do [ -f "$f" ] && files+=("$f"); done     # from gcode_lines.py

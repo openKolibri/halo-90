@@ -1485,6 +1485,75 @@ def magnet_press_reach():
     backdrop(s, -.64, (.62, .62, .60), 30)
     softboxes(s, (0, 0, .8), 1.0)
 
+# solidcraft/magnet_jaws.py: tools for the jaws of a pair of pliers, which press the 5 x 3 mm magnets into the storage
+# case. In the tools' own axes, x is along the jaw and the case's corner points along it.
+JAW_FACE, JAW_TOP, JAW_RIDGE = 17., 13.4, 9.
+
+def steel_jaw():
+    """A plain steel bar in place of a jaw: 6.35 mm thick, its working edge on z = 0, its tip at x = -6.7."""
+    mesh = bpy.data.meshes.get('Steel jaw')
+    if mesh: return mesh
+    b, outline = bmesh.new(), [(-6.7, 0), (46, 0), (46, -17), (30, -17), (8, -13), (-5.2, -7)]
+    face = b.faces.new([b.verts.new((x * CM, -3.2 * CM, z * CM)) for x, z in outline])
+    side = bmesh.ops.extrude_face_region(b, geom=[face])
+    bmesh.ops.translate(b, verts=[v for v in side['geom'] if isinstance(v, bmesh.types.BMVert)], vec=(0, 6.35 * CM, 0))
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    bmesh.ops.bevel(b, geom=list(b.edges), offset=.4 * CM, segments=3, affect='EDGES')
+    mesh = bpy.data.meshes.new('Steel jaw')
+    b.to_mesh(mesh); b.free()
+    mesh.materials.append(principled('Chrome vanadium steel', (.42, .43, .45), .32, 1.))
+    return mesh
+
+def jaws_on(scene, root, kind, up, cut=0, jaws=True):
+    """The cradle, a lid or a tray with its corner in it, and the nose `up` mm above home with a magnet on its tip.
+    `cut` 1 or -1 cuts away the half on the -y or +y side."""
+    folder = 'magnet-jaws'
+    def front(m, over=1):                           # the nose is turned over about x, so its near half is its other one
+        return without(m, f'cut {cut * over}', (0, -100 * cut * over, 0), (300, 200, 200)) if cut else m
+    mouth = dict(lid=5.1, tray=11.2)[kind]
+    green = tinted_case('Console green', 'printed')
+    corner = Matrix.Rotation(math.radians(-135 if kind == 'lid' else -45), 4, 'Z') @ mm(13.5 * (1 if kind == 'lid' else -1), -31, 0)
+    turned = mm(0, 0, 16.4) @ Matrix.Rotation(math.pi, 4, 'Y') if kind == 'lid' else Matrix()
+    case = MESHES[green['caseTop' if kind == 'lid' else 'caseBottom']].copy()
+    case.transform(corner @ turned)
+    put(scene, 'Storage case', front(case), root)
+    low, high = root @ mm(0, 0, -JAW_TOP), root @ mm(0, 0, mouth + up + JAW_FACE) @ Matrix.Rotation(math.pi, 4, 'X')
+    for name, colour, at in (('cradle', 'tool_base', low), (f'{kind}-nose', 'tool_top', high)):
+        put(scene, f'Magnet jaws {name}', front(necklace_part(name, colour, folder), -1 if at is high else 1), at)
+        if jaws: put(scene, 'Jaw', steel_jaw(), at @ mm(0, 0, JAW_RIDGE))
+        if not cut:
+            for x in (-3.6, 2.2): put(scene, 'Wall magnet', MESHES['magnet5'], at @ mm(x, -5.35, 3.5) @ ON_EDGE)
+    put(scene, 'Holding magnet', MESHES['magnet5'], high @ mm(0, 0, JAW_FACE - .4 - 1.5))
+    put(scene, 'Case magnet', MESHES['magnet5'], high @ mm(0, 0, JAW_FACE + 1.5))
+
+def magnet_jaws_parts():
+    """The four parts, and the loader over the tray nose with a magnet on its way in."""
+    s = see_through_shot('magnet-jaws', (-6.5, -15.5, 11.0), (-.35, .1, 2.05), 58, (2000, 1500), 16)
+    turn = Matrix.Rotation(math.radians(25), 4, 'Z')
+    for name, colour, x, y in (('cradle', 'tool_base', -3.3, -.2), ('lid-nose', 'tool_top', -.6, -.6), ('tray-nose', 'tool_top', 2.1, .3)):
+        at = Matrix.Translation((x, y, 0)) @ turn
+        put(s, name, necklace_part(name, colour, 'magnet-jaws'), at)
+        if name == 'lid-nose': put(s, 'Case magnet', MESHES['magnet5'], at @ mm(0, 0, JAW_FACE + 1.5))
+        if name == 'tray-nose':
+            put(s, 'loader', necklace_part('loader', 'tool_base', 'magnet-jaws'), at @ mm(0, 0, JAW_TOP + 28) @ Matrix.Rotation(math.pi, 4, 'X'))
+            put(s, 'Case magnet', MESHES['magnet5'], at @ mm(0, 0, JAW_TOP + 36))
+    backdrop(s, 0, (.62, .62, .60), 30)
+    softboxes(s, (0, 0, .9), 1.0)
+
+def magnet_jaws_use():
+    s = see_through_shot('magnet-jaws-tray', (-5.5, -15.0, 6.6), (.75, .3, 1.15), 68, (2000, 1500), 16)
+    jaws_on(s, Matrix.Rotation(math.radians(28), 4, 'Z'), 'tray', 9.)
+    backdrop(s, -3.4, (.62, .62, .60), 30)
+    softboxes(s, (0, 0, .8), 1.0)
+
+def magnet_jaws_section():
+    """Cut along the jaws: a tray's magnet at its hole on the left, a lid's magnet home on the right."""
+    s = see_through_shot('magnet-jaws-section', (0, -20, 3.2), (0, 0, .95), 68, (2400, 1200), 24)
+    jaws_on(s, Matrix.Translation((-1.7, 0, 0)), 'tray', 3.05, cut=1, jaws=False)
+    jaws_on(s, Matrix.Translation((1.7, 0, 0)) @ Matrix.Rotation(math.pi, 4, 'Z'), 'lid', 0, cut=-1, jaws=False)
+    backdrop(s, -1.6, (.62, .62, .60), 30)
+    softboxes(s, (0, 0, .8), 1.0)
+
 def magnet_press_section():
     """Cut through the middle: one screw still up, the other with its magnet home."""
     s = see_through_shot('press-magnets-section', (1.2, -20, 6.2), (0, 0, 1.05), 72, (2200, 1200), 20)
@@ -1492,7 +1561,7 @@ def magnet_press_section():
     backdrop(s, -.64, (.62, .62, .60), 30)
     softboxes(s, (0, 0, .8), 1.0)
 
-SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'press-magnets': magnet_press_open, 'press-magnets-closed': magnet_press_closed, 'press-magnets-section': magnet_press_section, 'press-magnets-reach': magnet_press_reach, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'necklace-case-C': slide_open, 'necklace-case-C-shut': slide_shut, **{f'necklace-case-C-field-{o}': lambda o=o: field_shot(o) for o in (10, 3, 0)}, 'necklace-case-C-snap': snap_scene, 'necklace-case-C-apart': slide_apart, 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single', (-.05, -.15, .5), 80), 'earring-case-single-shut': single_shut, 'earring-case-single-pause': single_paused, 'earring-case-single-sealed': single_sealed, 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'necklace-case-A-printed': printed_open, 'necklace-case-A-printed-closed': printed_closed, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'magnet-jaws': magnet_jaws_parts, 'magnet-jaws-tray': magnet_jaws_use, 'magnet-jaws-section': magnet_jaws_section, 'press-magnets': magnet_press_open, 'press-magnets-closed': magnet_press_closed, 'press-magnets-section': magnet_press_section, 'press-magnets-reach': magnet_press_reach, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'necklace-case-C': slide_open, 'necklace-case-C-shut': slide_shut, **{f'necklace-case-C-field-{o}': lambda o=o: field_shot(o) for o in (10, 3, 0)}, 'necklace-case-C-snap': snap_scene, 'necklace-case-C-apart': slide_apart, 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single', (-.05, -.15, .5), 80), 'earring-case-single-shut': single_shut, 'earring-case-single-pause': single_paused, 'earring-case-single-sealed': single_sealed, 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'necklace-case-A-printed': printed_open, 'necklace-case-A-printed-closed': printed_closed, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
@@ -1524,7 +1593,7 @@ if '--build-only' not in ARGS:
             if '--film' in ARGS: render_snap(s, DATA / ('film-draft' if DRAFT else 'film'))
             continue
         # Pictures of ideas sit beside the documents about them.
-        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment', 'necklace', 'press', 'earring-case-single')) and not DRAFT else out
+        folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment', 'necklace', 'press', 'magnet-jaws', 'earring-case-single')) and not DRAFT else out
         s.render.filepath = str(folder / f'{name}.jpg')
         bpy.ops.render.render(write_still=True, scene=name)
         print('rendered', name, flush=True)

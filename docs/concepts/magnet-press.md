@@ -1,6 +1,6 @@
 # Press for the case lid's small magnets
 
-A printed press that pushes the two 2 × 1 mm magnets into the lid of the [39 × 74 mm storage case](../manufacturing.md#building-a-case), which are hard to push in by hand. Modelled, checked against the lid's CAD and sliced; not printed yet.
+A printed press that pushes the two 2 × 1 mm magnets into the lid of the [39 × 74 mm storage case](../manufacturing.md#building-a-case), which are hard to push in by hand. It has been printed and works well. For the 5 × 3 mm magnets in the corners, see the [plier tools](magnet-jaws.md).
 
 ![The press open, with a lid in its nest and the bridge slid out](press-magnets.jpg)
 

@@ -198,7 +198,7 @@ Also needed per case: four 5 × 3 mm and two 2 × 1 mm N35 magnets, and glue tha
 
 ![Open case](../case/render/images/case-open.jpg)
 
-Two large magnets go in the lid and two in the tray. They must attract when the halves line up, and every set must use the same polarity so that lids and trays can be swapped. The two small ones go in the lid, over the hall sensors. The sensor reacts to either pole, so they can face either way. They are hard to push in by hand; a [printed press](concepts/magnet-press.md) is designed for that.
+Two large magnets go in the lid and two in the tray. They must attract when the halves line up, and every set must use the same polarity so that lids and trays can be swapped. The two small ones go in the lid, over the hall sensors. The sensor reacts to either pole, so they can face either way. They are hard to push in by hand; a [printed press](concepts/magnet-press.md) does that. [Tools for a pair of pliers](concepts/magnet-jaws.md), not tried yet, are for the large ones, and set their polarity.
 
 The only gluing jig in the CAD is for the lid of an earlier case. Check it against this case before relying on it, or set each tray magnet against a finished lid.
 

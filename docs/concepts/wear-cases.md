@@ -154,7 +154,9 @@ One pocket of the earring case, for ring 23 with the gold leverback on. The leve
 
 ### E's magnets go in during the print
 
-They are sealed in, in the tray and in the lid, as in C. The 5 × 3 mm magnets lie flat, each in a round hole 5.3 mm across with three ribs that press 0.05 mm into its rim. The magnet drops about 1 mm into the hole, then has to be pushed 2 mm to the bottom, where its top is 0.2 mm below the plastic. One that stands proud would catch the nozzle. Two layers then close the hole.
+They are sealed in, in the tray and in the lid, as in C. The 5 × 3 mm magnets lie flat, each in a round hole 5.3 mm across with three ribs that press 0.025 mm into its rim. The magnet drops about 1 mm into the hole, then has to be pushed 2 mm to the bottom, where its top is 0.2 mm below the plastic. One that stands proud would catch the nozzle. Two layers then close the hole.
+
+In the first tray the ribs pressed twice as deep. Both magnets went in, but were tight near the bottom, and one stopped short, which left the top rough over it. The tray and the lid now both have the easier ribs.
 
 ![The tray and the lid as they stand at the pause for the 5 × 3 mm magnets: one magnet in, the other above its hole](earring-case-single-pause.jpg)
 
@@ -208,7 +210,7 @@ The lids are changed since:
 
 In the second print, the 5 × 3 mm magnets go in with a press. The 2 × 1 mm one still doesn't go in, so C and E have their magnets sealed in during the print. The lids of A and B are not changed yet.
 
-Case C has been printed too, and the sliding lid works. Its tray's magnets were loose in open slots and had to be glued. In the next trays they were sealed in, which prints well, but they rattled. The tray now has [ribs that grip them](#magnets-go-in-during-the-print), and in that print they fit well. E's magnets are sealed in the same way since; that version has not been printed yet.
+Case C has been printed too, and the sliding lid works. Its tray's magnets were loose in open slots and had to be glued. In the next trays they were sealed in, which prints well, but they rattled. The tray now has [ribs that grip them](#magnets-go-in-during-the-print), and in that print they fit well. E's tray has been printed with its magnets sealed in the same way. Its ribs are [a little easier](#es-magnets-go-in-during-the-print) since; that version, and its lid, have not been printed yet.
 
 If a magnet goes in loose, a drop of superglue holds it. Lift the lid and the tray's magnets pull on the lid's.
 
