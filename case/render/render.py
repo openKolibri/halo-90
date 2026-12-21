@@ -855,7 +855,7 @@ def wound_chain(d):
 
 def loose_chain(d):
     """The chain dropped into the pocket above the pendant: two strands in loose overlapping loops."""
-    top = d['size'][1] / 2 - 4.6
+    top = d.get('back', d['size'][1] / 2) - 4.6
     bottom = d['ring_y'] + 15.5                                     # clear of the wall round the ring
     cx, cy = 0, (top + bottom) / 2
     paths = []
@@ -891,6 +891,9 @@ def case_contents(scene, key, tray):
         put(scene, 'Jump ring', jump_ring(), root @ JUMP)
         for path in wound_chain(d) if key == 'A' else loose_chain(d): chain(scene, path, tray, False, 'gunmetal', 'curb')
     for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], tray @ mm(x, y, d['top'] - 1.5))
+    for at in d.get('tray_magnets', ()): put(scene, 'Magnet', MESHES['magnet5'], tray @ mm(*at) @ ON_EDGE)
+
+ON_EDGE = Matrix.Rotation(math.pi / 2, 4, 'X')                  # case C's closing magnets face along the slide
 
 def printed_lines(name):
     """The lines that the G-code lays down, from gcode_lines.py, each as a strand of plastic: a rectangle with its
@@ -956,6 +959,7 @@ def case_lid(scene, key, at, flipped=True, lines=False):
     lid = at @ (mm(0, 0, d['height']) @ Matrix.Rotation(math.pi, 4, 'Y') if flipped else Matrix())
     put(scene, f'Case {key} lid', printed_lines(name) if lines else necklace_part(name, red_lid(), folder), lid)
     for x, y in d['magnets']: put(scene, 'Magnet', MESHES['magnet5'], lid @ mm(x, y, d['lid_z'] + 1.5))
+    for c in d.get('lid_magnets', ()): put(scene, 'Magnet', MESHES['magnet5'], lid @ mm(*c) @ ON_EDGE)
     hx, hy = d['hall'][0], d['ring_y'] + d['hall'][1]
     put(scene, 'Sleep magnet', MESHES['magnet2'], lid @ mm(hx, hy, d['sleep'] + .5))
 
@@ -970,6 +974,137 @@ def wear_case_open(key, name):
     case_lid(s, key, Matrix.Translation((w, .1, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z'))
     backdrop(s, 0, (.62, .62, .60), 26)
     softboxes(s, (0, 0, .8), .85)
+
+def slide_case(name, out, *camera, glow=2):
+    """C with its lid slid out by `out` mm."""
+    s = shot(name, *camera, glow=glow)
+    turn = Matrix.Rotation(math.radians(-32), 4, 'Z')
+    case_tray(s, 'C', turn)
+    case_lid(s, 'C', turn @ mm(0, -out, 0), flipped=False)
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (0, 0, .8), .95)
+
+def slide_open(): slide_case('necklace-case-C', 27, (-5.5, -14.5, 13.5), (-.6, -1.2, .5), 66, (2000, 1500), 14)
+
+def slide_shut(): slide_case('necklace-case-C-shut', 0, (-5.5, -14.5, 11.5), (0, -.1, .6), 80, (2000, 1500), 14, glow=0)
+
+def slide_apart():
+    """C with its lid off and turned over: the magnets sealed in the lid, and the tray's in their slots."""
+    s = shot('necklace-case-C-apart', (-5.0, -14.0, 14.5), (.2, 0, .5), 62, (2000, 1500), 14, glow=2)
+    case_tray(s, 'C', Matrix.Translation((-2.6, .1, 0)) @ Matrix.Rotation(math.radians(-6), 4, 'Z'))
+    case_lid(s, 'C', Matrix.Translation((2.7, .2, 0)) @ Matrix.Rotation(math.radians(8), 4, 'Z'))
+    backdrop(s, 0, (.62, .62, .60), 26)
+    softboxes(s, (0, 0, .8), .85)
+
+def ghost(name, colour, clear):
+    """Plastic faded to a tinted film, so that what is inside shows."""
+    if name not in MATERIALS:
+        m = principled(name, colour, .35)
+        mix, film = node(m, 'ShaderNodeMixShader'), node(m, 'ShaderNodeBsdfTransparent')
+        mix.inputs[0].default_value = clear
+        link = m.node_tree.links.new
+        link(m.node_tree.nodes['Principled BSDF'].outputs[0], mix.inputs[1])
+        link(film.outputs[0], mix.inputs[2])
+        link(mix.outputs[0], m.node_tree.nodes['Material Output'].inputs['Surface'])
+        MATERIALS[name] = m
+    return MATERIALS[name]
+
+def field_lines(name, lines):
+    """Field lines from magnet_field.py, each an array of points and one of gauss, as glowing threads: the stronger the
+    field, the brighter and thicker, from deep blue at 3 gauss to white at 3000."""
+    import numpy as np
+    verts, faces, level, count, k = [], [], [], 0, 8
+    for p, g in lines:
+        if len(p) < 4: continue
+        shade, fade = np.clip(np.log10(np.maximum(g, 1) / 3) / 3, 0, 1), np.clip((g - 2) / 6, .01, 1)       # thins out to nothing
+        ahead = np.gradient(p, axis=0)
+        ahead /= np.maximum(np.linalg.norm(ahead, axis=1), 1e-9)[:, None]
+        u = np.cross(ahead, (.31, .17, .93))                    # no line runs along this for long
+        u /= np.maximum(np.linalg.norm(u, axis=1), 1e-9)[:, None]
+        v, thick = np.cross(ahead, u), ((.05 + .065 * shade) * fade)[:, None]
+        verts.append(np.stack([p + thick * (math.cos(a) * u + math.sin(a) * v) for a in [math.tau * i / k for i in range(k)]], 1).reshape(-1, 3))
+        level.append(np.repeat(shade, k))
+        i, j = count + k * np.arange(len(p) - 1)[:, None], np.arange(k)
+        faces.append(np.stack([i + j, i + (j + 1) % k, i + k + (j + 1) % k, i + k + j], 2).reshape(-1, 4))
+        count += k * len(p)
+    mesh, verts, faces = bpy.data.meshes.new(name), np.concatenate(verts) * CM, np.concatenate(faces)
+    mesh.vertices.add(len(verts)); mesh.loops.add(faces.size); mesh.polygons.add(len(faces))
+    mesh.vertices.foreach_set('co', verts.astype('f4').ravel())
+    mesh.loops.foreach_set('vertex_index', faces.astype('i4').ravel())
+    mesh.polygons.foreach_set('loop_start', np.arange(0, faces.size, 4, 'i4'))
+    mesh.polygons.foreach_set('use_smooth', np.ones(len(faces), bool))
+    mesh.update(calc_edges=True)
+    mesh.attributes.new('level', 'FLOAT', 'POINT').data.foreach_set('value', np.concatenate(level).astype('f4'))
+    if 'field' not in MATERIALS:
+        m = MATERIALS['field'] = bpy.data.materials.new('Field line')
+        m.use_nodes = True
+        read, ramp, glow = node(m, 'ShaderNodeAttribute', attribute_name='level'), node(m, 'ShaderNodeValToRGB'), node(m, 'ShaderNodeEmission')
+        ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (.004, .05, .30, 1), (.80, .93, 1, 1)
+        ramp.color_ramp.elements.new(.5).color = (.03, .28, .95, 1)
+        glow.inputs['Strength'].default_value = 2.2
+        link = m.node_tree.links.new
+        link(read.outputs['Fac'], ramp.inputs[0])
+        link(ramp.outputs[0], glow.inputs['Color'])
+        link(glow.outputs[0], m.node_tree.nodes['Material Output'].inputs['Surface'])
+    mesh.materials.append(MATERIALS['field'])
+    return mesh
+
+def field_shot(out):
+    """C faded to films, its magnets solid, and their field with the lid `out` mm open."""
+    import numpy as np
+    s = shot(f'necklace-case-C-field-{out}', *FIELD_CAMERA, (2000, 1500), glow=1)
+    turn = faded_case(s, out)
+    lines = json.loads((DATA / 'necklace-case/C-field.json').read_text())[str(out)]
+    put(s, 'Field', field_lines(f'Field {out}', [(np.array(l['points']), np.array(l['gauss'])) for l in lines]), turn)
+
+FIELD_CAMERA = (-12.5, -9.5, 8.5), (-.35, -1.75, .7), 74
+
+def snap_scene():
+    """The film's scene. render_snap moves the lid, swaps the field lines and puts the LEDs out, picture by picture."""
+    s = shot('necklace-case-C-snap', *FIELD_CAMERA, (1280, 720), glow=1)
+    s.cycles.samples, s.render.use_persistent_data = 48, True
+    faded_case(s, 0)
+
+def render_snap(s, folder):
+    """Each different picture of the film once. A draft renders one in 40."""
+    import numpy as np
+    film = np.load(DATA / 'necklace-case/C-snap.npz')
+    points, lengths, shown, back = film['points'], film['lengths'], film['shown'], film['back']
+    ends = np.concatenate([[0], np.cumsum(lengths.ravel())]); each = lengths.shape[1]
+    turn = Matrix.Rotation(math.radians(-14), 4, 'Z')
+    lid = [(o, o.matrix_world.copy()) for o in s['lid']]
+    field = put(s, 'Field', bpy.data.meshes.new('No field yet'), turn)
+    close = shot('necklace-case-C-snap close', (-10.6, -8.6, 6.6), (-1.85, -1.95, .78), 112, (1280, 720)).camera
+    s.collection.objects.link(close)
+    far = s.camera
+    folder.mkdir(parents=True, exist_ok=True)
+    for n in range(0, len(shown), 40 if DRAFT else 1):
+        out, glow, view = shown[n]
+        for o, at in lid: o.matrix_world = turn @ mm(0, -float(out), 0) @ turn.inverted() @ at
+        first, old = back[n] * each, field.data
+        field.data = field_lines(f'Field {n}', [(points[a:b, :3].astype(float), points[a:b, 3].astype(float)) for a, b in zip(ends[first:first + each], ends[first + 1:first + each + 1])])
+        bpy.data.meshes.remove(old)
+        s['glow'], s.camera = float(glow), close if view else far
+        s.update_tag()
+        s.render.filepath = str(folder / f'{n:04d}.jpg')
+        bpy.ops.render.render(write_still=True, scene=s.name)
+        if n % 40 == 0: print('rendered', s.name, n, 'of', len(shown), flush=True)
+
+def faded_case(s, out):
+    """C with its lid `out` mm open, its plastic faded to films over a dark sweep. Returns which way it is turned."""
+    s.cycles.transparent_max_bounces = 64
+    turn = Matrix.Rotation(math.radians(-14), 4, 'Z')
+    case_tray(s, 'C', turn)
+    before = set(s.collection.objects)
+    case_lid(s, 'C', turn @ mm(0, -out, 0), flipped=False)
+    s['lid'] = [o for o in s.collection.objects if o not in before]
+    for o in s.collection.objects:
+        if o.name.startswith(('Case C tray', 'Case C lid')):
+            o.data = o.data.copy()
+            o.data.materials[0] = ghost('ghost red', (.80, .04, .03), .88) if 'lid' in o.name else ghost('ghost black', (.10, .11, .13), .80)
+    backdrop(s, -3, (.035, .04, .05), 26)
+    softboxes(s, (0, 0, .8), .8)
+    return turn
 
 def printed_open():
     """A, open, with its lid as the G-code prints it."""
@@ -1206,7 +1341,7 @@ def board_shot(name, flip):
     softboxes(s, (0, 0, 0), .75)
     area(s, 'Overhead card', (0, 5.5, 16), (0, 0, 0), (9, 5), 160)     # what flat metal faces reflect towards the camera
 
-SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single'), 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'necklace-case-A-printed': printed_open, 'necklace-case-A-printed-closed': printed_closed, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
+SHOTS = {'necklace-ideas': necklace_ideas, 'necklace-backs': necklace_backs, 'necklace-lock': necklace_lock, 'wearables': wearables, 'attachment-test': attachment, 'attachment-test-2': attachment_second, 'attachment-case': attachment_case, 'necklace-ring': ring_necklace_shot, 'necklace-ring-top': ring_necklace_top, 'necklace-ring-31': wide_ring_shot, 'necklace-ring-31-top': wide_ring_top, 'press-tool': press_open, 'press-tool-plate': press_parts, 'press-tool-closed': press_closed, 'necklace-case': pendant_case, 'necklace-case-A': lambda: wear_case_open('A', 'necklace-case-A'), 'necklace-case-B': lambda: wear_case_open('B', 'necklace-case-B'), 'necklace-case-C': slide_open, 'necklace-case-C-shut': slide_shut, **{f'necklace-case-C-field-{o}': lambda o=o: field_shot(o) for o in (10, 3, 0)}, 'necklace-case-C-snap': snap_scene, 'necklace-case-C-apart': slide_apart, 'earring-case-single': lambda: wear_case_open('E', 'earring-case-single'), 'necklace-cases-closed': cases_closed, 'necklace-case-A-exploded': case_exploded, 'necklace-case-A-printed': printed_open, 'necklace-case-A-printed-closed': printed_closed, 'attachment-case-plate': attachment_case_plate, 'earring-front': earring_front, 'earring-front-and-back': earring_pair, 'earring-cover': earring_cover, 'cover-battery': cover_battery, 'cover-inside': cover_inside,
          'leds-0201-concept': leds_concept, 'leds-0201-compare': leds_compare,
          'case-translucent-colours': case_colours, 'case-translucent-finishes': case_finishes,
          'case-translucent-green': case_green, 'case-translucent-teal': case_teal,
@@ -1234,6 +1369,9 @@ if '--build-only' not in ARGS:
     out = DATA / 'draft' if DRAFT else HERE / 'images'
     for name in [a for a in ARGS if not a.startswith('-')] or SHOTS:
         s = bpy.data.scenes[name]
+        if name == 'necklace-case-C-snap':
+            if '--film' in ARGS: render_snap(s, DATA / ('film-draft' if DRAFT else 'film'))
+            continue
         # Pictures of ideas sit beside the documents about them.
         folder = HERE.parent.parent / 'docs/concepts' if name.startswith(('leds', 'case-translucent', 'wearables', 'attachment', 'necklace', 'press', 'earring-case-single')) and not DRAFT else out
         s.render.filepath = str(folder / f'{name}.jpg')

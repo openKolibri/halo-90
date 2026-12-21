@@ -1,26 +1,30 @@
-"""Two storage cases for the necklace as it is made: the board in ring 23, a 4 mm jump ring through the ring's loop,
+"""Storage cases for the necklace as it is made: the board in ring 23, a 4 mm jump ring through the ring's loop,
 and the 60 cm curb chain threaded through the jump ring, all kept together, with a spare CR2032 under the pendant as
 in the earring case.
 
-    python3 necklace_case.py          build A and B into generated/necklace-case, with their print plates
+    python3 necklace_case.py          build them all into generated/necklace-case, with their print plates
     python3 necklace_case.py A        build one of them
 
 A  Wound: the pendant in the middle and the chain, clasped shut and doubled, wound round it in a channel. 45.5 mm square.
 B  Pocket: the pendant at one end and the chain dropped loose into a pocket that wraps round the top of the ring.
+C  Slide: B's layout with a lid that slides out like a wooden box's, at the pendant's end. In A the chain stuck to the
+   closing magnets, so here they are only at that end, and neither they nor the sleep magnet pass over the chain.
 E  A single earring: ring 23 with its leverback on and a spare cell below, one pocket of the earring case. The
    leverback lies folded along the ring's side in an upright slot, where the earring case keeps it.
 
-The tray prints in black PETG and the lid in translucent red PETG, each on its own plate. Two pairs of 5 x 3 mm magnets
+The tray prints in black PETG and the lid in translucent red PETG, each on its own plate. In A, B and E two pairs of 5 x 3 mm magnets
 hold it shut, as in the earring case, and a 2 x 1 mm magnet in the lid sits over the hall sensor, so that the board
 sleeps while the case is shut. One corner is cut off, so the lid goes on one way round only and the sleep magnet always
 lands over the sensor. Millimetres; the case lies on its back, z up, the ring's loop towards +y.
 """
 import json, math, sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 sys.dont_write_bytecode = True
 import build, attachment, pendant_case
 from build import cyl, box, primitive
 from pendant_case import rounded, slab, loft
+from build import cmd
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'generated/necklace-case'
@@ -144,13 +148,65 @@ def pocket(name, size, x, y, mouth):
         cyl(f'{name} rib {k}', rib, mouth + .5, depth - .5, 'join', x=round(x + (inner + rib) * math.cos(a), 4), y=round(y + (inner + rib) * math.sin(a), 4))
     primitive('cone', f'{name} lead-in', 'cut', radius=wide + .35, top_radius=wide, base=[x, y, mouth - .01], height=.36)
 
+# C, the sliding lid. It is a plate with 45 degree edges, held down by the tray's walls leaning over it, so both halves
+# print without supports. A lip at its end turns down over the tray's end wall, with a magnet each side of the seam.
+# The lid's magnets go in while it prints, at two pauses, and are sealed in; the tray's drop into slots under the lid.
+SLIDE = dict(name='Slide', W=41, BACK=24., END=-23.6, LIP=5.4, ROUND=6.5, TRIM=8, RING_Y=-8.8, INNER=14.2,
+             NOTCHES=[(11.5, -8.8), (-11.5, -8.8)], MAGNET_X=14.5)
+LEDGE, UNDER = 11.9, 12.                # what the lid slides on, and the lid's underside
+SLIDE_TOP = UNDER + 2.4
+FOOT, LIP_Z = 4.2, 4.4                  # the tray's foot runs under the lip
+LEAN, SLACK = 1.6, .2                   # how far the walls lean over the lid, and the room at its edges
+WALL = 1.7                              # the wall outside the lid, where it is thinnest
+SKIN_M = .6                             # plastic on each side of the seam between the closing magnets
+SLOT = (5.4, 3.35)                      # a slot for a 5 x 3 mm magnet on its edge
+LIP_MAGNET, TRAY_MAGNET = (5., 10.2), 5.2   # the lip's slot from its mouth up; the bottom of the tray's slot
+SLEEP_HOLE = (1.3, UNDER + .4, UNDER + 1.6)  # radius, and from the mouth, which two layers close, to the far end
+PAUSES = [(round(SLIDE_TOP - SLEEP_HOLE[1], 3), 'Drop in the 2x1 magnet'), (round(SLIDE_TOP - LIP_MAGNET[0], 3), 'Drop in both 5x3 magnets, same way round')]
+
+def slide_shapes(d):
+    end = d['END'] - d['LIP']
+    outline = square(d['W'], d['BACK'] - end, d['ROUND'], d['TRIM'], (0, (d['BACK'] + end) / 2))
+    along = square(d['W'], d['BACK'] + 45, d['ROUND'], d['TRIM'], (0, (d['BACK'] - 45) / 2))   # its sides run on, to slide
+    def chain(p, q):
+        return smax(smax(outline(p, q) + WALL + 1.2, d['RING_Y'] + 6 - q), d['INNER'] - math.hypot(p, q - d['RING_Y']), 1.5)
+    return outline, along, ring23(d['RING_Y']), chain
+
+def slide_tray(d):
+    outline, along, ring, chain = slide_shapes(d)
+    end, y = d['END'], d['RING_Y']
+    loft('Tray', outline, [(0, BEVEL), (BEVEL, 0), (SLIDE_TOP - 1, 0), (SLIDE_TOP, 1)], body_name='Necklace case C tray')
+    box('Room for the lip', -30, end - 20, FOOT, 60, 20, 20)
+    box('Finger notch under the lip', -9, end - 20, -1, 18, 20, 10)
+    loft('Lid groove', along, [(LEDGE, WALL), (UNDER + .6, WALL), (UNDER + .6 + LEAN, WALL + LEAN), (SLIDE_TOP + .1, WALL + LEAN)], 'cut')
+    slab('Chain pocket', chain, 0, FLOOR, LEDGE + 1)
+    slab('Ring pocket', ring, 0, NEST, LEDGE + 1)
+    cyl('Cell pocket', OUTER - .85, SPARE, NEST - SPARE + .1, y=y)
+    cyl('Spare cell', SPARE_R, FLOOR, SPARE - FLOOR + .1, y=y)
+    for i, (x, v) in enumerate(d['NOTCHES']): cyl(f'Finger notch {i}', 3, FLOOR + 1.2, LEDGE - FLOOR, x=x, y=v)
+    for s in (1, -1): box(f'Magnet slot {s}', s * d['MAGNET_X'] - SLOT[0] / 2, end + SKIN_M, TRAY_MAGNET, *SLOT, LEDGE + 1 - TRAY_MAGNET)
+
+def slide_lid(d):
+    outline, along, ring, chain = slide_shapes(d)
+    end, edge = d['END'], WALL + SLACK
+    # The underside's edge is bevelled, to ride over the chain.
+    loft('Plate', along, [(UNDER, edge + .4), (UNDER + .4, edge), (UNDER + .6, edge), (UNDER + .6 + LEAN, edge + LEAN), (SLIDE_TOP, edge + LEAN)], body_name='Necklace case C lid')
+    box('Plate end', -30, end - 30, 0, 60, 29, 30)
+    loft('Lip', outline, [(LIP_Z, .4), (LIP_Z + .4, 0), (SLIDE_TOP - 1, 0), (SLIDE_TOP, 1)], body_name='Lip')
+    box('Lip face', -30, end, 0, 60, 60, 30, participants=['Lip'])
+    cmd('solid.combine', name='Plate and lip', target='Necklace case C lid', tools=['Lip'], operation='join')
+    r, z0, z1 = SLEEP_HOLE
+    cyl('Sleep magnet', r, z0, z1 - z0, x=HALL[0], y=d['RING_Y'] + HALL[1])
+    for s in (1, -1): box(f'Magnet {s}', s * d['MAGNET_X'] - SLOT[0] / 2, end - SKIN_M - SLOT[1], LIP_MAGNET[0], *SLOT, LIP_MAGNET[1] - LIP_MAGNET[0])
+
 def make(key, part):
-    d = dict(DESIGNS[key], key=key)
+    if key == 'C': d, parts = SLIDE, (slide_tray, slide_lid)
+    else: d, parts = dict(DESIGNS[key], key=key), (tray, lid)
     pendant_case.OUT = OUT
-    pendant_case.PARTS = {f'{key}-{part}': lambda: (tray if part == 'tray' else lid)(d)}
+    pendant_case.PARTS = {f'{key}-{part}': lambda: parts[part == 'lid'](d)}
     pendant_case.make(f'{key}-{part}')
 
-def flipped(name):
+def flipped(name, height=HEIGHT):
     """The lid turned over, its flat top on the bed, so that it prints without supports."""
     import struct
     data = (OUT / f'{name}.stl').read_bytes()
@@ -158,20 +214,26 @@ def flipped(name):
     out = bytearray(data[:84])
     for i in range(count):
         v = struct.unpack_from('<12f', data, 84 + 50 * i)          # normal and three corners: turn half round y
-        out += struct.pack('<12f', *[c for k in range(4) for c in (-v[3 * k], v[3 * k + 1], -v[3 * k + 2] + (HEIGHT if k else 0))])
+        out += struct.pack('<12f', *[c for k in range(4) for c in (-v[3 * k], v[3 * k + 1], -v[3 * k + 2] + (height if k else 0))])
         out += data[84 + 50 * i + 48: 84 + 50 * i + 50]
     (OUT / f'{name}-print.stl').write_bytes(bytes(out))
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    keys = sys.argv[1:] or list(DESIGNS)
+    keys = sys.argv[1:] or [*DESIGNS, 'C']
     import plate
+    with ProcessPoolExecutor(4) as pool: list(pool.map(make, [k for k in keys for _ in 'tl'], ['tray', 'lid'] * len(keys)))
     for key in keys:
-        for part in ('tray', 'lid'): make(key, part)
-        flipped(f'{key}-lid')
+        flipped(f'{key}-lid', SLIDE_TOP if key == 'C' else HEIGHT)
         stem, what = ('earring-case-single', 'Single earring case') if key == 'E' else (f'necklace-case-{key}', f'Necklace case {key}')
         plate.lay_out([[f'{key}-tray']], OUT, ROOT / f'print/{stem}-tray.3mf', {f'{key}-tray': f'{what} tray'})
-        plate.lay_out([[f'{key}-lid-print']], OUT, ROOT / f'print/{stem}-lid.3mf', {f'{key}-lid-print': f'{what} lid'})
+        plate.lay_out([[f'{key}-lid-print']], OUT, ROOT / f'print/{stem}-lid.3mf', {f'{key}-lid-print': f'{what} lid'}, PAUSES if key == 'C' else ())
     info = {k: dict(ring_y=d['RING_Y'], board_z=BOARD_Z, magnets=d['MAGNETS'], hall=HALL, sleep=SLEEP, lid_z=LID_Z, height=HEIGHT,
                     top=TOP, floor=FLOOR, spare=SPARE, slot=d.get('SLOT'), wire=WIRE, channel=d.get('CHANNEL'), inner=d['INNER'], size=[d['W'], d['L']]) for k, d in DESIGNS.items()}
+    d = SLIDE
+    end, x = d['END'], d['MAGNET_X']
+    info['C'] = dict(ring_y=d['RING_Y'], board_z=BOARD_Z, hall=HALL, sleep=SLEEP_HOLE[2] - 1, lid_z=UNDER, height=SLIDE_TOP, top=LEDGE,
+                     floor=FLOOR, spare=SPARE, inner=d['INNER'], size=[d['W'], d['BACK'] - end + d['LIP']], back=d['BACK'], end=end, lip=d['LIP'], magnets=[],
+                     tray_magnets=[(s * x, end + SKIN_M + 1.5, TRAY_MAGNET + 2.5) for s in (1, -1)],      # both pulled up to the seam
+                     lid_magnets=[(s * x, end - SKIN_M - 1.5, LIP_MAGNET[1] - 2.5) for s in (1, -1)])
     (OUT / 'info.json').write_text(json.dumps(info, indent=1))

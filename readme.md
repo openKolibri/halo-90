@@ -163,9 +163,9 @@ For a necklace, ring 15 with a tunnel across its top for a fine chain, and a sma
 
 ![The necklace case open](./docs/concepts/necklace-case.jpg)
 
-The necklace as made is ring 23 on a jump ring and curb chain. Two cases for it to choose between and one for a single earring, each with a spare cell, are on [their own page](docs/concepts/wear-cases.md):
+The necklace as made is ring 23 on a jump ring and curb chain. Its case has a lid that slides out, with magnets that snap it shut kept away from the chain. That one, two earlier ones and one for a single earring, each with a spare cell, are on [their own page](docs/concepts/wear-cases.md):
 
-![The three cases shut, with red lids](./docs/concepts/necklace-cases-closed.jpg)
+![The necklace case with its sliding red lid half out](./docs/concepts/necklace-case-C.jpg)
 
 Fuller designs for earrings, pendants and a necklace:
 

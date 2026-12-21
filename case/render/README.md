@@ -27,6 +27,8 @@ Add shot names to render only those, for example `-- case-open board-front`. Add
 
 The two `leds-0201` shots belong to the [0201 LED study](../../docs/concepts/leds-0201.md) and are saved beside it. So are the four `case-translucent` shots, for the [see-through case](../../docs/concepts/translucent-case.md), and `wearables`, `attachment-test`, `attachment-test-2`, `attachment-case` and `attachment-case-plate`, for the [printed holders](../../docs/concepts/wearables.md), and the `necklace` shots (`necklace-ring-31` in black PETG on the chains bought), for the [necklace](../../docs/concepts/necklace.md), and the three `press-tool` shots, for the [press](../../docs/concepts/press-tool.md). Those need `attachment.py`, `necklace.py` and `pendant_case.py` from [SolidCraft](../solidcraft/) run first.
 
+`magnet_field.py` calculates the field of the magnets in [necklace case C](../../docs/concepts/wear-cases.md#the-field-as-it-shuts), for the `necklace-case-C-field` shots, and draws its maps and charts.
+
 `remote.sh <host> [shot ...] [--draft]` renders on another computer over SSH, a Windows machine with Blender 5.1 and a faster graphics card, and copies the pictures back to the same places. The host is given each time, so no address is kept here.
 
 `gcode_lines.py <file.gcode> <part>` reads the lines a plain G-code file prints, for one of the [case lids](../../docs/concepts/wear-cases.md#as-lid-as-it-prints), so `render.py` can draw the lid as it prints, a strand per line.

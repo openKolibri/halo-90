@@ -102,7 +102,7 @@ def loft(name, shape, levels, op='new', **kw):
         cmd('sketch.spline.fit_point', points=pts + pts[:1])
         finish()
     for i in range(len(levels) - 1):
-        primitive('loft', f'{name} {i}', op if i == 0 else 'join', sections=[dict(sketch=f'{name} level {i}'), dict(sketch=f'{name} level {i + 1}')], **(kw if i == 0 else {}))
+        primitive('loft', f'{name} {i}', op if i == 0 or op == 'cut' else 'join', sections=[dict(sketch=f'{name} level {i}'), dict(sketch=f'{name} level {i + 1}')], **(kw if i == 0 else dict(participants=[kw['body_name']]) if 'body_name' in kw else {}))
 
 def tray():
     loft('Tray', case_shape(), [(0, BEVEL), (BEVEL, 0), (SPLIT, 0)], body_name='Pendant case tray')

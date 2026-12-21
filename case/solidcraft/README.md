@@ -15,7 +15,7 @@ The case, tools and earring parts as parametric SolidCraft designs, with the KiC
 | [attachment.py](attachment.py) | Minimal holders to [test how to attach the board](../../docs/concepts/wearables.md#attachment-test): 13, then 8, then the same 8 made to fit the storage case, the necklace ring 30, and `wear`: the plate to wear, with 15's grip |
 | [necklace.py](necklace.py) | Four earlier [necklace frame ideas](../../docs/concepts/necklace.md#earlier-ideas) |
 | [pendant_case.py](pendant_case.py) | The first [case for one necklace](../../docs/concepts/necklace.md#the-case), for ring 30, set aside |
-| [necklace_case.py](necklace_case.py) | [Cases for the necklace as made and a single earring](../../docs/concepts/wear-cases.md), each with a spare cell: A, B and E, their trays and lids and print plates |
+| [necklace_case.py](necklace_case.py) | [Cases for the necklace as made and a single earring](../../docs/concepts/wear-cases.md), each with a spare cell: A, B, C (with a sliding lid) and E, their trays and lids and print plates |
 | [press_tool.py](press_tool.py), [press_outlines.py](press_outlines.py) | A [press](../../docs/concepts/press-tool.md) that puts a board into ring 23; the outlines come from the board and ring through FreeCAD |
 | [build.py](build.py) | Generates the parts |
 | [assembly.py](assembly.py) | Exports the board from KiCad, builds the assembly, writes meshes for Blender |
