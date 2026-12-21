@@ -116,18 +116,28 @@ py case/render/magnet_field.py video
 
 ### Magnets go in during the print
 
-The 2 × 1 mm magnet could not be pressed into the solid lid, even with the wider pocket and crush ribs. In C the lid's magnets are sealed in instead. The lid prints with its top on the bed, and the printer stops twice:
+The 2 × 1 mm magnet could not be pressed into the solid lid, even with the wider pocket and crush ribs. In C the magnets are sealed in instead, in the lid and in the tray.
+
+**Lid.** It prints with its top on the bed, and the printer stops twice:
 
 1. **At 2.0 mm:** drop the 2 × 1 mm magnet into the round hole. Either way up works. The steel sheet pulls it down and holds it.
 2. **At 9.4 mm:** drop a 5 × 3 mm magnet into each of the two slots, on its edge. Both must face the same way: take them off one stack and keep the same face towards the outside of the case.
 
 Check that nothing stands above the plastic, then resume at the printer. The next two or three layers close each hole.
 
-The tray's two magnets drop into open slots under the lid's end. Hold each one near the shut lid's lip first, to find the side that is pulled towards it. They can't be pulled out along the slide; a dot of glue stops them from falling out when the case is upside down.
+**Tray.** The printer stops once, **at 10.4 mm**. Drop a 5 × 3 mm magnet into each of the two slots, on its edge, and check that nothing stands above the plastic. The layers above close the slots, 1.5 mm thick.
+
+**Which way round.** They can't be turned once they are sealed in, so print the lid first and use it as the guide:
+
+1. Hold a magnet against the inside of the lid's lip, at one corner. If it is pushed away, turn it over.
+2. Mark the face that sticks to the lip.
+3. Drop it into the tray with that face towards the front of the printer, where the lip will be. Do the same at the other corner.
+
+In the first print the tray's slots were open at the top and 0.35 mm wider than the magnets, which sat loose and had to be glued. The slots are now 0.2 mm wider. If a magnet is stiff to go in, push it to the bottom of its slot before resuming. The lid is unchanged, so a lid from the first print fits the new tray.
 
 If the lid's magnets faced opposite ways, the tray's would too, and with the lid off they would leave about 18 gauss along one axis at the hall sensor, against 9 facing the same way. The sensor lets go somewhere between 10 and 50 gauss, so the board might stay asleep in the open tray.
 
-![Case C with its lid off and turned over: the lid's magnets sealed in, the tray's in their slots](necklace-case-C-apart.jpg)
+![Case C with its lid off and turned over: all of C's magnets are sealed in, the tray's under the ledge at its near end](necklace-case-C-apart.jpg)
 
 ## E, single earring
 
@@ -148,7 +158,7 @@ FreeCAD checks in the CAD, with the board, its battery and the ring in place:
 
 The chains in the renders are drawn, not simulated. Only a print will show:
 
-- how freely C's lid slides, how firm its snap is, and whether the chain stays clear of the lid's leading edge
+- whether the chain stays clear of C's leading edge when the lid slides shut
 - whether the magnets keep their strength: the bed is at 85 °C for PETG, and ordinary N35 magnets are rated to 80 °C
 - whether 60 cm of curb chain winds into A's channel as neatly as the sum says, and whether B's pocket packs it without tangling
 - whether the board sleeps with the lid shut, as it does in the earring case; not tried yet
@@ -168,6 +178,8 @@ The lids are changed since:
 
 In the second print, the 5 × 3 mm magnets go in with a press. The 2 × 1 mm one still doesn't go in, so C has its magnets sealed in during the print. The lids of A, B and E are not changed yet.
 
+Case C has been printed too, and the sliding lid works. Its tray's magnets were loose in open slots and had to be glued; they are now [sealed in](#magnets-go-in-during-the-print) as well. That tray has not been printed yet.
+
 If a magnet goes in loose, a drop of superglue holds it. Lift the lid and the tray's magnets pull on the lid's.
 
 ## Building them
@@ -182,7 +194,7 @@ The sizes are at the top of [necklace_case.py](../../case/solidcraft/necklace_ca
 | --- | --- | --- |
 | A | [necklace-case-A-tray-petg.bgcode](../../case/solidcraft/print/necklace-case-A-tray-petg.bgcode) | [necklace-case-A-lid-petg.bgcode](../../case/solidcraft/print/necklace-case-A-lid-petg.bgcode) |
 | B | [necklace-case-B-tray-petg.bgcode](../../case/solidcraft/print/necklace-case-B-tray-petg.bgcode) | [necklace-case-B-lid-petg.bgcode](../../case/solidcraft/print/necklace-case-B-lid-petg.bgcode) |
-| C | [necklace-case-C-tray-petg.bgcode](../../case/solidcraft/print/necklace-case-C-tray-petg.bgcode) | [necklace-case-C-lid-petg.bgcode](../../case/solidcraft/print/necklace-case-C-lid-petg.bgcode), with two pauses |
+| C | [necklace-case-C-tray-petg.bgcode](../../case/solidcraft/print/necklace-case-C-tray-petg.bgcode), with one pause | [necklace-case-C-lid-petg.bgcode](../../case/solidcraft/print/necklace-case-C-lid-petg.bgcode), with two pauses |
 | E | [earring-case-single-tray-petg.bgcode](../../case/solidcraft/print/earring-case-single-tray-petg.bgcode) | [earring-case-single-lid-petg.bgcode](../../case/solidcraft/print/earring-case-single-lid-petg.bgcode) |
 
-They are sliced with the generic PETG profile on the CORE One with the 0.4 mm HF nozzle, without supports or a brim. The trays use 25 % infill and the lids are solid, so the red looks even. Each lid prints upside down, its flat top on the bed. C's pauses are part of its 3MF, so they are kept if you slice it again.
+They are sliced with the generic PETG profile on the CORE One with the 0.4 mm HF nozzle, without supports or a brim. The trays use 25 % infill and the lids are solid, so the red looks even. Each lid prints upside down, its flat top on the bed. C's pauses are part of its 3MFs, so they are kept if you slice it again.

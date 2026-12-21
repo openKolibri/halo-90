@@ -159,10 +159,11 @@ FOOT, LIP_Z = 4.2, 4.4                  # the tray's foot runs under the lip
 LEAN, SLACK = 1.6, .2                   # how far the walls lean over the lid, and the room at its edges
 WALL = 1.7                              # the wall outside the lid, where it is thinnest
 SKIN_M = .6                             # plastic on each side of the seam between the closing magnets
-SLOT = (5.4, 3.35)                      # a slot for a 5 x 3 mm magnet on its edge
-LIP_MAGNET, TRAY_MAGNET = (5., 10.2), 5.2   # the lip's slot from its mouth up; the bottom of the tray's slot
+SLOT, TRAY_SLOT = (5.4, 3.35), (5.25, 3.2)  # slots for a 5 x 3 mm magnet on its edge; 0.35 mm of room was loose in the tray
+LIP_MAGNET, TRAY_MAGNET = (5., 10.2), (5.2, 10.4)       # the slots in the lip and in the tray, from bottom to top, both closed
 SLEEP_HOLE = (1.3, UNDER + .4, UNDER + 1.6)  # radius, and from the mouth, which two layers close, to the far end
 PAUSES = [(round(SLIDE_TOP - SLEEP_HOLE[1], 3), 'Drop in the 2x1 magnet'), (round(SLIDE_TOP - LIP_MAGNET[0], 3), 'Drop in both 5x3 magnets, same way round')]
+TRAY_PAUSES = [(TRAY_MAGNET[1], 'Drop in both 5x3 magnets, the way the lid pulls them')]
 
 def slide_shapes(d):
     end = d['END'] - d['LIP']
@@ -184,7 +185,7 @@ def slide_tray(d):
     cyl('Cell pocket', OUTER - .85, SPARE, NEST - SPARE + .1, y=y)
     cyl('Spare cell', SPARE_R, FLOOR, SPARE - FLOOR + .1, y=y)
     for i, (x, v) in enumerate(d['NOTCHES']): cyl(f'Finger notch {i}', 3, FLOOR + 1.2, LEDGE - FLOOR, x=x, y=v)
-    for s in (1, -1): box(f'Magnet slot {s}', s * d['MAGNET_X'] - SLOT[0] / 2, end + SKIN_M, TRAY_MAGNET, *SLOT, LEDGE + 1 - TRAY_MAGNET)
+    for s in (1, -1): box(f'Magnet slot {s}', s * d['MAGNET_X'] - TRAY_SLOT[0] / 2, end + SKIN_M, TRAY_MAGNET[0], *TRAY_SLOT, TRAY_MAGNET[1] - TRAY_MAGNET[0])
 
 def slide_lid(d):
     outline, along, ring, chain = slide_shapes(d)
@@ -226,7 +227,7 @@ if __name__ == '__main__':
     for key in keys:
         flipped(f'{key}-lid', SLIDE_TOP if key == 'C' else HEIGHT)
         stem, what = ('earring-case-single', 'Single earring case') if key == 'E' else (f'necklace-case-{key}', f'Necklace case {key}')
-        plate.lay_out([[f'{key}-tray']], OUT, ROOT / f'print/{stem}-tray.3mf', {f'{key}-tray': f'{what} tray'})
+        plate.lay_out([[f'{key}-tray']], OUT, ROOT / f'print/{stem}-tray.3mf', {f'{key}-tray': f'{what} tray'}, TRAY_PAUSES if key == 'C' else ())
         plate.lay_out([[f'{key}-lid-print']], OUT, ROOT / f'print/{stem}-lid.3mf', {f'{key}-lid-print': f'{what} lid'}, PAUSES if key == 'C' else ())
     info = {k: dict(ring_y=d['RING_Y'], board_z=BOARD_Z, magnets=d['MAGNETS'], hall=HALL, sleep=SLEEP, lid_z=LID_Z, height=HEIGHT,
                     top=TOP, floor=FLOOR, spare=SPARE, slot=d.get('SLOT'), wire=WIRE, channel=d.get('CHANNEL'), inner=d['INNER'], size=[d['W'], d['L']]) for k, d in DESIGNS.items()}
@@ -234,6 +235,6 @@ if __name__ == '__main__':
     end, x = d['END'], d['MAGNET_X']
     info['C'] = dict(ring_y=d['RING_Y'], board_z=BOARD_Z, hall=HALL, sleep=SLEEP_HOLE[2] - 1, lid_z=UNDER, height=SLIDE_TOP, top=LEDGE,
                      floor=FLOOR, spare=SPARE, inner=d['INNER'], size=[d['W'], d['BACK'] - end + d['LIP']], back=d['BACK'], end=end, lip=d['LIP'], magnets=[],
-                     tray_magnets=[(s * x, end + SKIN_M + 1.5, TRAY_MAGNET + 2.5) for s in (1, -1)],      # both pulled up to the seam
+                     tray_magnets=[(s * x, end + SKIN_M + 1.5, TRAY_MAGNET[0] + 2.5) for s in (1, -1)],      # both pulled up to the seam
                      lid_magnets=[(s * x, end - SKIN_M - 1.5, LIP_MAGNET[1] - 2.5) for s in (1, -1)])
     (OUT / 'info.json').write_text(json.dumps(info, indent=1))
