@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter as blur, map_coordinates
 
-X0, Y0, X1, Y1 = 330, 290, 1790, 2770                      # the part of the sitter that is painted
+X0, Y0, X1, Y1 = map(int, __import__('os').environ.get('HALO_CANVAS', '330,290,1790,2770').split(','))                      # the part of the sitter that is painted
 SCALE = float(sys.argv[sys.argv.index('--scale') + 1]) if '--scale' in sys.argv else 1.5
 rng = np.random.default_rng(90)
 
@@ -138,14 +138,16 @@ def main():
     np.savez(out / 'under.npz', paint=canvas.paint, height=canvas.height)
     finish(canvas, out)
 
-def work(canvas, sitter):
-    """All the strokes up to the last ones, big brushes first, each where the canvas is still wrong."""
-    flow, head, face = field(), inside(HEAD), inside(FACE)
+def work(canvas, sitter, guide=None):
+    """All the strokes up to the last ones, big brushes first, each where the canvas is still wrong. Another sitter brings a guide
+    of its own: the brush's direction, where head and face are, and the narrowest brush for each place."""
+    flow, head, face = guide[:3] if guide else (field(), inside(HEAD), inside(FACE))
     h, w = head.shape
     yy, xx = np.mgrid[:h, :w]
     fine = np.where(face, SKIN, np.where(head, HAIR, REST)).astype('f4')
     for (cx, cy), (rx, ry), size in FINE:
         fine = np.where(((xx + X0 - cx) / rx) ** 2 + ((yy + Y0 - cy) / ry) ** 2 < 1, np.minimum(fine, size), fine)
+    if guide: fine = guide[3]
     def angle(x, y):
         c, s = flow[min(int((y - Y0) / 8), flow.shape[0] - 1), min(int((x - X0) / 8), flow.shape[1] - 1)]
         return np.arctan2(s, c) / 2

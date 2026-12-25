@@ -12,6 +12,6 @@ pcm = np.frombuffer(sp.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar',
 low = np.abs(np.fft.rfft(pcm[:len(pcm) // 1600 * 1600].reshape(-1, 1600) * np.hanning(1600), axis=1))[:, 1:5].sum(1); n = min(len(px), len(low))
 red = np.clip(px[:n, :, :, 0] - 1.3 * px[:n, :, :, 1], 0, None).mean((1, 2)); led = np.array(json.load(open(sys.argv[2]))).sum(1)[:n]
 flat = lambda x: x / np.convolve(np.pad(x, 14, 'edge'), np.ones(29) / 29, 'valid')
-m = slice(3, 385); r, d, s = flat(red)[m], flat(led)[m], flat(low[:n])[m]; c = lambda a, b: round(float(np.corrcoef(a, b)[0, 1]), 2)
+m = slice(3, int(n * .85)); r, d, s = flat(red)[m], flat(led)[m], flat(low[:n])[m]; c = lambda a, b: round(float(np.corrcoef(a, b)[0, 1]), 2)
 print('red in the picture against the LEDs', c(r, d), '| against the bass, by frames of delay', {k: c(r[k:], s[:len(s) - k]) for k in range(0, 8)})
 print('black or frozen frames', int((px.mean((1, 2, 3)) < 4).sum()), int((np.abs(np.diff(px, axis=0)).mean((1, 2, 3)) < .02).sum()))

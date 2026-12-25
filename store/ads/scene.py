@@ -29,9 +29,9 @@ TURN = 25                                                   # degrees: how far t
 EAR = [(1257, 1535), (1262, 1560), (1285, 1574), (1310, 1577), (1345, 1570), (1375, 1550), (1420, 1515), (1465, 1465), (1495, 1390), (1512, 1310), (1505, 1265), (1480, 1235), (1445, 1223), (1405, 1230), (1375, 1250), (1360, 1290), (1350, 1340), (1330, 1380), (1310, 1400), (1300, 1440), (1290, 1470), (1262, 1515)]
 FACE = [(420, 500), (1000, 500), (1340, 1240), (1300, 1440), (1257, 1535), (1200, 1620), (1080, 1750), (900, 1850), (640, 1880), (470, 1800), (420, 1300)]
 CAMERAS = {'story': ((380, 300), 1360, (2160, 3840)), 'close': ((1060, 1210), 560, (2160, 2700)),
-           'ring': ((1170, 1490), 280, (1120, 1400)), 'near': ((1040, 1390), 560, (1120, 1120))}     # for the reel      # corner px, width px, size
+           'ring': ((1170, 1490), 280, (1120, 1400)), 'near': ((1040, 1390), 560, (1120, 1120)), 'macro': ((1210, 1600), 200, (2400, 2640))}     # for the reel      # corner px, width px, size
 
-REEL = 'ring', 'near'
+REEL = 'ring', 'near', 'macro'
 
 def edge_distance(xx, yy, poly):
     """How far inside the outline a point is, px; below 0 outside."""
@@ -109,7 +109,7 @@ def passes(s, head, material):
     spill = bpy.data.objects.new('Spill', bulb); spill.location = (.1, -.75, -3.3); s.collection.objects.link(spill)
     ridges = material.node_tree.nodes['Ridges'].inputs['Strength']
     for kind in ('lamps-earring', 'lamps-all', 'lamps-bare', 'leds-earring', 'leds-all', 'glow'):
-        if ONLY and kind not in ONLY or s.name == 'ad-ring' and not kind.endswith('earring') or s.name == 'ad-near' and kind == 'glow': continue
+        if ONLY and kind not in ONLY or s.name in ('ad-ring', 'ad-macro') and not kind.endswith('earring') or s.name == 'ad-near' and kind == 'glow': continue
         led = not kind.startswith('lamps')
         s['glow'], s['led'], s.world = (g['LED_REFERENCE'] if led else 0., [1., 1., 1.], dark if led else room)
         for o in lamps: o.hide_render = led
@@ -122,9 +122,53 @@ def passes(s, head, material):
         print('rendered', s.name, kind, flush=True)
     for o in rest: o.hide_render = False
 
+def film(plan):
+    """The reel's slanted opening: the earring itself in front of a real camera, a new view and new LEDs in every frame. plan: from reel.py --views."""
+    s, root = build('macro', head); head.hide_render = True; cam = s.camera; d = cam.data; d.type, d.sensor_fit, d.sensor_width = 'PERSP', 'HORIZONTAL', 36; d.clip_start, d.clip_end = .01, 1e5
+    s.render.resolution_x, s.render.resolution_y = plan['size']; s.cycles.samples = plan['samples']; s.render.use_persistent_data = True; s.render.resolution_percentage = 100
+    s.render.image_settings.color_depth, s.render.image_settings.exr_codec = '16', 'DWAA'
+    use = bpy.context.preferences.addons['cycles'].preferences                             # the graphics card draws and takes out the noise: the processor would need many times as long
+    for kind in ('OPTIX', 'METAL'):
+        try: use.compute_device_type = kind
+        except TypeError: continue
+        use.get_devices(); s.cycles.device = 'GPU'; s.cycles.denoising_use_gpu = True; [setattr(q, 'use', q.type == kind) for q in use.devices]; print('rendered on', kind, [q.name for q in use.devices if q.use], flush=True); break
+    dark = bpy.data.worlds.new('No light'); dark.use_nodes = True; dark.node_tree.nodes['Background'].inputs['Strength'].default_value = 0
+    lamps, room, back = [o for o in s.objects if o.type == 'LIGHT'], s.world, (root @ Vector((0, 0, 0))).y
+    leds = {int(o.name.split()[0][1:]) - 1: o for c in s.objects if c.instance_collection for o in c.instance_collection.objects if 'level' in o}; print('rendered LEDs', len(leds), flush=True)
+    if '--shaded' in ARGV:                                                                 # a quick look: Blender's plain shaded view in place of Cycles
+        s.render.engine = 'BLENDER_WORKBENCH'; look = s.display.shading; look.light, look.color_type, look.show_cavity, look.cavity_type, look.show_shadows = 'STUDIO', 'MATERIAL', True, 'BOTH', True; s.display.render_aa = '8'
+        def own(m):
+            b = m.node_tree.nodes.get('Principled BSDF') if m and m.use_nodes else None
+            if b: m.diffuse_color = (*[max(.012, q) for q in b.inputs['Base Color'].default_value[:3]], 1); m.metallic, m.roughness = b.inputs['Metallic'].default_value, b.inputs['Roughness'].default_value
+        for m in bpy.data.materials: own(m)
+        lamp_ = {}
+        for i, o in leds.items():
+            lamp_[i] = []
+            for q in o.material_slots: m = q.material.copy(); q.link = 'OBJECT'; q.material = m; lamp_[i].append((m, tuple(m.diffuse_color)))
+        rest_ = [(m, tuple(m.diffuse_color)) for m in bpy.data.materials if not any(m == k for v in lamp_.values() for k, _ in v)]
+    turn = lambda v: Vector((v[0], v[2], -v[1]))                                           # the reel's right, down, away in Blender's axes
+    for v in plan['frames']:
+        right, down, fore = (turn(q) for q in v['axes']); e = v['eye']
+        cam.matrix_world = Matrix((( *right, 0), (*-down, 0), (*-fore, 0), (0, 0, 0, 1))).transposed()
+        cam.location = ((e[0] - HOLE[0]) / PX, e[2] / PX + back, -(e[1] - HOLE[1]) / PX); d.lens = 36 * v['far'] / v['wide']; d.clip_start, d.clip_end = max(.01, v['far'] / PX - 6), v['far'] / PX + 12        # close round the ring, or its depths blur together from far away
+        d.dof.use_dof = v['iris'] > 0; d.dof.focus_distance = v['far'] / PX; d.dof.aperture_fstop = d.lens / 10 / max(v['iris'] / PX, 1e-6)
+        for i, o in leds.items(): o['level'] = float(v['leds'][i]); o.update_tag()
+        for kind in ('lamps', 'leds'):
+            led = kind == 'leds'; s['glow'], s['led'], s.world = (g['LED_REFERENCE'] if led else 0., [1., 1., 1.], dark if led else room)
+            for o in lamps: o.hide_render = led
+            if '--shaded' in ARGV:
+                look.light, look.show_cavity, look.show_shadows = ('FLAT', False, False) if led else ('STUDIO', True, True)
+                for m, c in rest_: m.diffuse_color = (0, 0, 0, 1) if led else c
+                for i, q in lamp_.items():
+                    for m, c in q: m.diffuse_color = (*[v['leds'][i]] * 3, 1) if led else c
+            s.render.filepath = str(OUT / f"{v['frame']:04d}-{kind}.exr"); bpy.ops.render.render(write_still=True, scene=s.name)
+        print('rendered', v['frame'], flush=True)
+
 material = white()
 mesh = relief(); mesh.materials.append(material)
 head = bpy.data.objects.new('Painted head', mesh)
+for a in ARGV:
+    if a.startswith('--film='): film(json.loads(Path(a[7:]).read_text())); sys.exit()
 prefs = bpy.context.preferences.addons['cycles'].preferences
 from bpy_extras.object_utils import world_to_camera_view
 measure = {}
